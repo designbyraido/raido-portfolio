@@ -496,7 +496,7 @@ function BackgroundRadar() {
         return a.lerp(b, a.z / (a.z - b.z))
       }
       if (scannerInput.sphere) {
-        const center = song.unproject(scannerInput.sphere.x, scannerInput.sphere.y + scannerInput.sphere.r * 0.7)
+        const center = song.unproject(scannerInput.sphere.x, scannerInput.sphere.y + scannerInput.sphere.r)
         uCenter.value.set(center.x, center.y)
       }
       uPings.value.forEach((ping, i) => {

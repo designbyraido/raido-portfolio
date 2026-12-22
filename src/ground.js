@@ -178,9 +178,14 @@ float groundAt(vec2 grid) {
         float near = distance(perfectPos, uCenter);
         float ringAt = 0.22 + near / 24.0;
         vec4 ring = texture2D(uSong, vec2((uSongHead - 1.0 - ringAt * ${SONG_RATE}.0) / ${SONG_SIZE}.0, 0.05)) * uSongAmount;
-        elevation *= mix(1.0, smoothstep(2.0, 20.0, near), presence * 0.8);
-        elevation += (ring.g * 4.0 + ring.r * 2.0) * exp(-near / 15.0) * smoothstep(1.0, 6.0, near) * mix(0.3, 1.0, smoothstep(-6.0, 8.0, perfectPos.y - uCenter.y));
-        elevation -= presence * 6.0 * exp(-near * near / 90.0);
+        // Seen this low, a slope that rises toward the viewer hides what is behind it. So the bowl is stretched
+        // front to back and the land in front of it stays low, which keeps the bottom in view under the glass.
+        vec2 bowl = perfectPos - uCenter;
+        float front = smoothstep(6.0, -10.0, bowl.y);
+        float reach = length(bowl * vec2(1.0, mix(0.5, 0.38, front)));
+        elevation *= mix(1.0, smoothstep(3.0, mix(20.0, 34.0, front), reach), presence * mix(0.85, 0.95, front));
+        elevation += (ring.g * 4.0 + ring.r * 2.0) * exp(-near / 15.0) * smoothstep(1.0, 6.0, near) * mix(0.05, 1.0, smoothstep(-2.0, 12.0, bowl.y));
+        elevation -= presence * 6.5 * exp(-reach * reach / 75.0);
         vLandSignal = mix(vLandSignal, 1.0, presence * exp(-near * near / 200.0));
     }
 

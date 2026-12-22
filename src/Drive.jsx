@@ -380,7 +380,7 @@ function draw({ solid, labels }, time, halfWidth, center, youTag) {
     // Behind the glass a label would repeat in every face, so it waits until the point is clear of it.
     points.forEach((point, i) => {
         const across = (point.x - center.x) / 5.5
-        const deep = (point.y - center.y - 6) / 12
+        const deep = (point.y - center.y - 9) / 12
         if (across * across + deep * deep > 1) tagAt(point.x, point.y, 1.5, 3, i)
     })
     // On arrival the arrow is labelled, so it is clear which one is yours.
