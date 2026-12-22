@@ -17,6 +17,18 @@ export const scannerInput = {
 
 const STOCK_THEME = { infil: '#FFB000', infilAlt: '#42ea96', breach: '#FF3333' }
 
+// Every load starts with a different solid from the last one.
+const SOLID_COUNT = 6
+function firstSolid() {
+    let last = NaN
+    try { last = parseInt(localStorage.getItem('last-solid'), 10) } catch { /* storage can be blocked */ }
+    const next = last >= 0 && last < SOLID_COUNT
+        ? (last + 1 + Math.floor(Math.random() * (SOLID_COUNT - 1))) % SOLID_COUNT
+        : Math.floor(Math.random() * SOLID_COUNT)
+    try { localStorage.setItem('last-solid', next) } catch { /* then it is only random */ }
+    return next
+}
+
 export const useMagiStore = create((set) => ({
     // 1. Data Streams
     audioData: new Uint8Array(128),
@@ -46,8 +58,8 @@ export const useMagiStore = create((set) => ({
     resetTheme: () => set((state) => ({ theme: state.baseTheme })),
 
     // --- NEW: Global state to control the central solid geometry ---
-    shapeIndex: 0,
-    randomizeShape: () => set((state) => ({ shapeIndex: (state.shapeIndex + 1) % 6 })),
+    shapeIndex: firstSolid(),
+    randomizeShape: () => set((state) => ({ shapeIndex: (state.shapeIndex + 1) % SOLID_COUNT })),
 
     expandedProject: null,
     setExpandedProject: (id) => set({ expandedProject: id }),
