@@ -220,6 +220,8 @@ function BackgroundRadar() {
         uSongWidth: { value: 17 },
         uScan: { value: 0 },
         uLayers: { value: new THREE.Vector2() }, // sweep, wave
+        uSweep: { value: new THREE.Vector4(0, 0.4, 1, 1) }, // turn so far, width, beams, direction
+        uWave: { value: new THREE.Vector4(0, 1, 1, 0) }, // time so far, height, direction and size
         uShift: { value: new THREE.Vector2() },
         uFrac: { value: new THREE.Vector2() },
         uLow: { value: 0 },
@@ -256,6 +258,7 @@ function BackgroundRadar() {
       varying float vSongKick;
       uniform float uScan;
       uniform vec2 uLayers;
+      uniform vec4 uSweep;
       uniform vec2 uCenter;
       uniform float uKick;
       uniform vec3 uLamp;
@@ -265,13 +268,13 @@ function BackgroundRadar() {
       uniform vec2 uFrac;
 
       void main() {
-          float lineFrequency = mix(1.75, 1.2, uScan); 
+          float lineFrequency = mix(1.75, 1.1, uScan); 
           float val = vElevation * lineFrequency; 
           float rawDf = clamp(fwidth(val), 0.0001, 10.0); 
           float df = clamp(rawDf, 0.01, 0.45); 
           float pixelDist = abs(fract(val - 0.5) - 0.5) / df;
           float greenLine = 1.0 - smoothstep(0.5, 1.5, pixelDist);
-          float cliffGlow = smoothstep(0.15, 0.35, rawDf);
+          float cliffGlow = smoothstep(0.15, 0.35, rawDf * mix(1.0, 0.6, uScan));
           greenLine = max(greenLine, cliffGlow);
           float landAlpha = smoothstep(0.0, 0.45, vLandSignal);
           float beachGlow = smoothstep(0.0, 0.18, vLandSignal) * (1.0 - smoothstep(0.18, 0.60, vLandSignal));
@@ -290,16 +293,16 @@ function BackgroundRadar() {
           // The solid is the lamp: it lights the slopes and lines around it, flares on the kick, and the rest falls into the dark.
           vec2 under = ground - uCenter;
           float away = length(under);
-          float pool = exp(-away * away / 210.0);
-          float spread = exp(-away / 32.0);
+          float pool = exp(-away * away / 300.0);
+          float spread = exp(-away / 48.0);
           finalColor *= mix(1.0, 0.42 + 0.58 * spread, uScan);
           finalColor = mix(finalColor, uBreachColor * mix(0.45, 1.0, spread), (1.0 - smoothstep(0.7, 1.6, kickDist)) * step(0.05, vSongKick));
           vec3 place = vec3(ground, vElevation);
           vec3 slope = normalize(cross(dFdx(place), dFdy(place)));
           slope *= sign(slope.z + 0.0001);
           float lit = max(0.0, dot(slope, normalize(vec3(-under, 9.0 - vElevation))));
-          vec3 lamp = mix(uLamp, uHot, uKick * 0.8);
-          float flare = 0.55 + uKick * 1.1;
+          vec3 lamp = mix(uLamp, uHot, uKick * 0.35);
+          float flare = 0.6 + uKick * 0.45;
           finalColor += lamp * lit * pool * flare * 0.22;
           finalColor += lamp * greenLine * pool * flare * 0.75;
           // Taps: the lines turn red where the ring passes.
@@ -314,10 +317,10 @@ function BackgroundRadar() {
           // Sweep layer: a beam turns around the sphere and lights the lines it crosses.
           if (uLayers.x > 0.0) {
               vec2 away = ground - uCenter;
-              float turn = fract(atan(away.y * 0.6, away.x) / 6.2831853 + uTime * 0.14);
-              float beam = pow(1.0 - turn, 5.0) * uLayers.x;
-              finalColor += (uColor * 0.9 + 0.25) * beam * greenLine;
-              finalColor += uColor * beam * 0.04;
+              float turn = fract((atan(away.y * 0.6, away.x) / 6.2831853 + uSweep.x) * uSweep.w * uSweep.z);
+              float beam = pow(1.0 - turn, mix(16.0, 1.2, uSweep.y)) * uLayers.x * smoothstep(2.0, 7.0, length(away));
+              finalColor += (uColor * 0.9 + 0.35) * beam * greenLine;
+              finalColor += uColor * beam * 0.07;
           }
           
           vec2 worldUv = vUv + uShift / 800.0;
@@ -353,8 +356,8 @@ function BackgroundRadar() {
           
           float tailPulse = (3.0 + (uActivity * 6.0)) * audioBoost;
           float headPulse = (8.0 + (uActivity * 12.0)) * audioBoost; 
-          tailPulse = mix(tailPulse, 1.2, uScan);
-          headPulse = mix(headPulse, 1.8, uScan);
+          tailPulse = mix(tailPulse, 0.55, uScan);
+          headPulse = mix(headPulse, 1.1, uScan);
           
           finalColor = mix(finalColor, redTracer * tailPulse, beam * tail);
           finalColor = mix(finalColor, redTracer * headPulse, beam * head);
@@ -458,8 +461,24 @@ function BackgroundRadar() {
 
     if (!prefersReducedMotion) {
       const scanning = useScanner.getState()
-      song.update(delta)
       const { uniforms } = meshRef.current.material
+      // The view pulls back with the HUD off, to take in more of the landscape.
+      const zoom = scanning.on ? 22 : 34
+      if (Math.abs(state.camera.zoom - zoom) > 0.01) {
+        state.camera.zoom += (zoom - state.camera.zoom) * damp(2.2, delta)
+        state.camera.updateProjectionMatrix()
+      }
+      const { sweep, wave } = scanning.options
+      uniforms.uSweep.value.x = (uniforms.uSweep.value.x + sweep.speed * (sweep.reverse ? -1 : 1) * delta) % 1
+      uniforms.uSweep.value.y = sweep.width
+      uniforms.uSweep.value.z = sweep.beams
+      uniforms.uSweep.value.w = sweep.reverse ? -1 : 1
+      const angle = THREE.MathUtils.degToRad(wave.direction)
+      uniforms.uWave.value.x += wave.speed * delta
+      uniforms.uWave.value.y = wave.height
+      uniforms.uWave.value.z = Math.cos(angle) / wave.size
+      uniforms.uWave.value.w = Math.sin(angle) / wave.size
+      song.update(delta)
       uniforms.uSongHead.value = song.head
       const { uLayers, uPings, uCenter } = uniforms
       ;['sweep', 'wave'].forEach((name, i) => {
@@ -492,7 +511,7 @@ function BackgroundRadar() {
       uniforms.uSongAmount.value = song.amount
       uniforms.uKick.value = song.now[BANDS]
       uniforms.uHasImage.value = displacementTexture ? 1 : 0
-      uniforms.uSongWidth.value = Math.max(8, state.viewport.width * 0.55)
+      uniforms.uSongWidth.value = Math.max(8, state.size.width / state.camera.zoom * 0.55)
     }
 
     meshRef.current.material.uniforms.uTime.value = state.clock.elapsedTime;
@@ -611,10 +630,10 @@ function TopologyGrid({ frameRef, centered }) {
     // Fit the sphere to its frame, and work out where it is on screen.
     const canvas = state.gl.domElement.getBoundingClientRect();
     const frame = centered || !frameRef.current ? canvas : frameRef.current.getBoundingClientRect();
-    const targetZoom = THREE.MathUtils.clamp(Math.min(frame.width, frame.height) / 4.3, 46, 80);
+    const targetZoom = THREE.MathUtils.clamp(Math.min(frame.width, frame.height) / 4.3, 46, 80) * (useScanner.getState().on ? 0.62 : 0.92);
     const camera = state.camera;
     if (Math.abs(targetZoom - camera.zoom) > 0.05) {
-      camera.zoom += (targetZoom - camera.zoom) * (placed.current ? damp(5, delta) : 1);
+      camera.zoom += (targetZoom - camera.zoom) * (placed.current ? damp(2.2, delta) : 1);
       camera.updateProjectionMatrix();
     }
     const canvasX = canvas.left + canvas.width / 2;
@@ -1030,6 +1049,7 @@ function Home({ uiVisible, setUiVisible }) {
       clearTimeout(timeoutId);
       timeoutId = setTimeout(() => setIsMouseIdle(true), 5000);
     };
+    // Not the keyboard: steering with keys keeps the screen clear.
     window.addEventListener('mousemove', handleActivity);
     window.addEventListener('touchstart', handleActivity, { passive: true });
     window.addEventListener('touchmove', handleActivity, { passive: true });
@@ -1453,7 +1473,7 @@ export default function App() {
       <div className="relative w-full h-[100dvh] md:h-screen overflow-hidden bg-[#090A0C]" style={{ '--theme-infil': activeTheme.infil, '--theme-infil-alt': activeTheme.infilAlt, '--theme-breach': activeTheme.breach }}>
 
         <div className="absolute inset-0 z-0">
-          <SafeCanvas fallback={<StaticBackdrop />}><OrthographicCamera makeDefault position={[0, 0, 10]} zoom={40} near={-1000} far={1000} /><BackgroundRadar /></SafeCanvas>
+          <SafeCanvas fallback={<StaticBackdrop />}><OrthographicCamera makeDefault position={[0, 0, 10]} zoom={34} near={-1000} far={1000} /><BackgroundRadar /></SafeCanvas>
           <div className="absolute inset-0 scanlines opacity-30 pointer-events-none"></div>
           <BackgroundFadeOverlay />
         </div>

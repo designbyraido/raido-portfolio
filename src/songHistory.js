@@ -65,6 +65,8 @@ export function createSongHistory() {
     let lastKick = -Infinity
     let kickId = 0
     let accent = 0
+    const calm = new Float32Array(BANDS)
+    const calmBefore = new Float32Array(BANDS)
     let hardest = 0.08
 
     const history = {
@@ -101,10 +103,16 @@ export function createSongHistory() {
             if (playing && kick > 0.5 && history.head - lastKick > 0.22 * SONG_RATE) {
                 lastKick = history.head
                 kickId++
-                if (kickId % 4 === 1) accent = 1
+                if (kickId % 8 === 1) accent = 1
             }
 
             accent *= Math.exp(-7 * step)
+
+            // The ground gets a slower version of each band, so it rolls in long hills instead of jittering.
+            calm.forEach((value, b) => {
+                calmBefore[b] = value
+                calm[b] += (now[b] - value) * (1 - Math.exp(-5 * step))
+            })
 
             const from = history.head
             history.head += step * SONG_RATE
@@ -116,7 +124,7 @@ export function createSongHistory() {
                 const accentValue = THREE.DataUtils.toHalfFloat(accent)
                 for (let b = 0; b < BANDS; b++) {
                     const i = (b * SONG_SIZE + (slot % SONG_SIZE)) * 4
-                    data[i] = at(b)
+                    data[i] = THREE.DataUtils.toHalfFloat(calmBefore[b] + (calm[b] - calmBefore[b]) * mix)
                     data[i + 1] = kickValue
                     data[i + 2] = hatValue
                     data[i + 3] = accentValue

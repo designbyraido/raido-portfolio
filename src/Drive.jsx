@@ -13,7 +13,7 @@ export const DRIVE_KEYS = {
 }
 const TRAIL = 48
 const MAX_POINTS = 6
-const SPEED = 20 // units per second
+const SPEED = 26 // units per second
 const DEPTH = 1.9 // distance looks squashed on screen, so up and down run this much faster
 
 // Positions here are on the ground itself; `pan` is how far the view has travelled over it.
@@ -174,6 +174,7 @@ export function Drive({ terrain, uniforms, color }) {
         const time = performance.now() / 1000
         drive.pick = (x, y, found) => pickGround(kit, mesh, state, x, y, found)
 
+        if (!active) kit.since = time
         if (active) {
             // Where the flat ground meets a spot on the screen, to know what is in view.
             const ground = (x, y) => {
@@ -214,8 +215,8 @@ export function Drive({ terrain, uniforms, color }) {
                 } else if (sphere) {
                     const angle = time * 0.7
                     const middle = ground(sphere.x / size.width, sphere.y / size.height)
-                    const reach = Math.min(13, (size.width / 80) * 0.85)
-                    wish.set(middle.x + pan.x + Math.cos(angle) * reach - pos.x, middle.y + pan.y + Math.sin(angle) * 22 - pos.y).multiplyScalar(2.5).clampLength(0, 45)
+                    const reach = Math.min(17, size.width / camera.zoom * 0.36)
+                    wish.set(middle.x + pan.x + Math.cos(angle) * reach - pos.x, middle.y + pan.y + Math.sin(angle) * 26 - pos.y).multiplyScalar(2.5).clampLength(0, 45)
                     turn = 3
                 }
             }
@@ -246,7 +247,7 @@ export function Drive({ terrain, uniforms, color }) {
             if (!last || Math.hypot(last.x - pos.x, last.y - pos.y) > 0.9) drive.trail = [{ x: pos.x, y: pos.y, t: time }, ...drive.trail.slice(0, TRAIL - 1)]
             drive.trail = drive.trail.filter((spot) => time - spot.t < 2.2)
 
-            draw(kit, time, state.viewport.width / 2, uniforms.uCenter.value)
+            draw(kit, time, size.width / camera.zoom / 2, uniforms.uCenter.value, time - kit.since < 7)
             kit.solid.material.uniforms.uTint.value.set(...[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16) / 255))
             writeLabels(kit, color)
         } else if (drive.trail.length) {
@@ -297,7 +298,7 @@ function pickGround(kit, mesh, { gl, camera, size }, x, y, found) {
     }).catch(() => {}).finally(() => { kit.busy = false })
 }
 
-function draw({ solid, labels }, time, halfWidth, center) {
+function draw({ solid, labels }, time, halfWidth, center, youTag) {
     const { pos, velocity, trail, points } = drive
     const out = writer(solid.geometry)
 
@@ -322,7 +323,7 @@ function draw({ solid, labels }, time, halfWidth, center) {
     const speed = Math.hypot(velocity.x, velocity.y / DEPTH) || 1
     const fx = velocity.x / speed
     const fy = velocity.y / DEPTH / speed
-    for (const [forward, side] of [[1.5, 0], [-0.8, 0.8], [-0.3, 0], [-0.8, -0.8]]) {
+    for (const [forward, side] of [[1.5, 0], [-0.7, 0.75], [-0.25, 0], [-0.7, -0.75]]) {
         out.vertex(pos.x, pos.y, fx * forward - fy * side, (fy * forward + fx * side) * DEPTH, 0.2, 1.75)
     }
     out.triangle(4, 3, 2)
@@ -368,11 +369,11 @@ function draw({ solid, labels }, time, halfWidth, center) {
     const tags = writer(labels.geometry)
     const tagAt = (x, y, gap, up, row) => {
         // Near the right edge the label moves to the other side.
-        const width = row ? 1.2 : 3
+        const width = 1.9
         const dx = x - drive.pan.x + gap + width > halfWidth ? -gap - width : gap
         const top = 1 - row / LABEL_ROWS
         const bottom = 1 - (row + 1) / LABEL_ROWS
-        for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) tags.vertex(x, y, dx + u * 3.6, 0, up + v * 0.6, 1, u, v ? top : bottom)
+        for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1]]) tags.vertex(x, y, dx + u * 5.4, 0, up + v * 0.9, 1, u, v ? top : bottom)
         tags.triangle(4, 3, 2)
         tags.triangle(3, 1, 2)
     }
@@ -382,6 +383,8 @@ function draw({ solid, labels }, time, halfWidth, center) {
         const deep = (point.y - center.y - 6) / 12
         if (across * across + deep * deep > 1) tagAt(point.x, point.y, 1.5, 3, i)
     })
+    // On arrival the arrow is labelled, so it is clear which one is yours.
+    if (youTag) tagAt(pos.x, pos.y, 1.6, 0.6, MAX_POINTS)
     tags.done()
 }
 
@@ -396,5 +399,6 @@ function writeLabels(kit, color) {
     g.textBaseline = 'middle'
     g.fillStyle = color
     rows.forEach((row, i) => g.fillText(row, 2, i * 40 + 20))
+    g.fillText('YOU', 2, MAX_POINTS * 40 + 20)
     kit.texture.needsUpdate = true
 }

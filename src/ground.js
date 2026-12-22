@@ -22,6 +22,7 @@ uniform float uHasImage;
 uniform float uSongWidth;
 uniform vec2 uLayers;
 uniform float uScan;
+uniform vec4 uWave;
 uniform float uLow;
 uniform vec2 uCenter;
 uniform vec3 uPings[4];
@@ -149,7 +150,7 @@ float groundAt(vec2 grid) {
         float songDist = length(fromSphere * vec2(0.35, 1.0));
         float delay = songDist / ${SONG_SPEED}.0;
         // Low notes rise behind the sphere, high notes out at the sides. A little warp keeps it from looking mirrored.
-        float pitch = clamp(abs(fromSphere.x - 2.0 + (warp.x - 0.5) * 5.0) / uSongWidth, 0.0, 1.0);
+        float pitch = clamp(abs(fromSphere.x - 2.0 + (mix(warp.x, noise(world * 0.05 + uSeed), uScan) - 0.5) * mix(5.0, 9.0, uScan)) / uSongWidth, 0.0, 1.0);
         vec4 song = texture2D(uSong, vec2((uSongHead - 1.0 - delay * ${SONG_RATE}.0) / ${SONG_SIZE}.0, mix(0.03, 0.97, pitch)));
         song *= 1.0 - smoothstep(6.0, 8.0, delay);
 
@@ -158,10 +159,12 @@ float groundAt(vec2 grid) {
         float spike = step(0.88, fract(sin(dot(gridPoint, vec2(12.9898, 78.233))) * 43758.5453)) * smoothstep(0.25, 0.6, pitch);
 
         float distanceRise = mix(0.4, 1.0, smoothstep(0.0, 40.0, perfectPos.y));
-        float songHeight = song.r * mix(19.0, 9.0, pitch) + song.g * 4.5 + song.b * spike * 12.0 * (1.0 - uScan);
-        songHeight *= distanceRise * uSongAmount;
+        float songHeight = song.r * mix(19.0, 9.0, pitch) + song.g * 2.0 + song.b * spike * 12.0 * (1.0 - uScan);
+        songHeight *= distanceRise * uSongAmount * mix(1.0, 0.85, uScan);
 
-        elevation = elevation * mix(1.0, 0.12, uSongAmount * (1.0 - uHasImage)) + songHeight;
+        elevation = elevation * mix(1.0, mix(0.12, 0.03, uScan), uSongAmount * (1.0 - uHasImage)) + songHeight;
+        // Slow hills under the music, so quiet stretches still have a shape.
+        elevation += noise(world * 0.07 + uSeed) * 7.0 * uScan * uSongAmount * (1.0 - uHasImage);
         vLandSignal = mix(vLandSignal, 0.7 + songHeight * 0.1, uSongAmount * (1.0 - uHasImage));
         vSongGlow = song.b * spike * 0.9 * uSongAmount;
         // Breaking the ridge up sideways closes the red lines into loops, like regions on a map.
@@ -176,7 +179,7 @@ float groundAt(vec2 grid) {
         float ringAt = 0.22 + near / 24.0;
         vec4 ring = texture2D(uSong, vec2((uSongHead - 1.0 - ringAt * ${SONG_RATE}.0) / ${SONG_SIZE}.0, 0.05)) * uSongAmount;
         elevation *= mix(1.0, smoothstep(2.0, 20.0, near), presence * 0.8);
-        elevation += (ring.g * 6.5 + ring.r * 2.5) * exp(-near / 15.0) * smoothstep(1.0, 6.0, near) * mix(0.3, 1.0, smoothstep(-6.0, 8.0, perfectPos.y - uCenter.y));
+        elevation += (ring.g * 4.0 + ring.r * 2.0) * exp(-near / 15.0) * smoothstep(1.0, 6.0, near) * mix(0.3, 1.0, smoothstep(-6.0, 8.0, perfectPos.y - uCenter.y));
         elevation -= presence * 6.0 * exp(-near * near / 90.0);
         vLandSignal = mix(vLandSignal, 1.0, presence * exp(-near * near / 200.0));
     }
@@ -238,8 +241,9 @@ float groundAt(vec2 grid) {
 
     // Wave layer: two swells cross under the ground, taller with the bass.
     if (uLayers.y > 0.0) {
-        vec2 swell = vec2(sin(world.x * 0.34 + world.y * 0.10 + uTime * 1.3), sin(world.x * 0.27 - world.y * 0.13 - uTime * 1.0));
-        elevation += (swell.x + swell.y) * (1.1 + uLow * 2.6) * uLayers.y;
+        vec2 along = vec2(world.x * uWave.z + world.y * uWave.w, world.y * uWave.z - world.x * uWave.w);
+        vec2 swell = vec2(sin(along.x * 0.34 + along.y * 0.10 + uWave.x * 1.3), sin(along.x * 0.27 - along.y * 0.13 - uWave.x));
+        elevation += (swell.x + swell.y) * (1.3 + uLow * 1.6) * uWave.y * uLayers.y;
     }
 
     // Taps push a ring outward through the ground. The newest is first, so an old one means the rest are older.

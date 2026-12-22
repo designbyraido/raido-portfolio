@@ -24,7 +24,7 @@ const SHAPE = /* glsl */`
       float delay = (0.5 - 0.5 * w.y) * 0.3;
       vec4 song = texture2D(uSong, vec2((uSongHead - 1.0 - delay * ${SONG_RATE}.0) / ${SONG_SIZE}.0, 0.05 + abs(w.x) * 0.6)) * uSongAmount;
       float body = noise(n * 1.15 + uTime * 0.25) * 1.15 + noise(n * 2.3 - uTime * 0.3) * 0.3;
-      return 1.5 + (body * uPush + song.g * 0.34 + song.r * 0.2 + noise(n * 3.5 + uTime * 1.5) * uHats * 0.3) * uRoom;
+      return 1.5 + (body * uPush + song.g * 0.3 + song.r * 0.25 + noise(n * 3.5 + uTime * 1.5) * uHats * 0.14) * uRoom;
   }
 `
 
@@ -208,7 +208,7 @@ export function Glass({ shape, source, coarse }) {
             uniforms.uHot.value = kickColor(theme)
         }
         const touched = scannerInput.level || 0
-        toward(uniforms.uPush, 0.12 + touched * 0.45 + (now ? average(now, 4, 11) * 0.7 : 0), 22, 7, delta)
+        toward(uniforms.uPush, 0.12 + touched * 0.45 + (now ? average(now, 4, 11) * 0.55 : 0), 12, 4, delta)
         toward(uniforms.uHats, now ? now[BANDS + 1] : 0, 40, 14, delta)
         if (song) {
             uniforms.uSong.value = song.texture

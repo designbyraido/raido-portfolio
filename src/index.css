@@ -32,11 +32,9 @@
 /* Scanner drive mode: the tracer on the ground replaces the pointer. */
 @media (pointer: fine) {
   html.driving, html.driving * { cursor: none !important; }
-  html.driving [role='toolbar'], html.driving [role='toolbar'] * { cursor: pointer !important; }
+  html.driving .scanner-controls * { cursor: pointer !important; }
   .pointer-coarse-only { display: none; }
 }
 @media (pointer: coarse) {
   .pointer-fine-only { display: none; }
 }
-@keyframes drive-hint { 0%, 100% { opacity: 0; } 6%, 85% { opacity: 1; } }
-.animate-drive-hint { animation: drive-hint 7s linear forwards; }
