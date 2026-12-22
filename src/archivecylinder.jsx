@@ -5,6 +5,11 @@ import * as THREE from 'three'
 import { useMagiStore } from './store'
 import { PROJECTS_DATA } from './projectsData'
 
+const LOGOS = PROJECTS_DATA.map((p) => p.logo || p.mark)
+
+// Called when the site opens, so the carousel never waits on the network (music can keep the connection busy).
+export const preloadLogos = () => useTexture.preload(LOGOS)
+
 export function ArchiveCylinder() {
     const theme = useMagiStore(state => state.theme)
     const expandedProject = useMagiStore(state => state.expandedProject)
@@ -119,8 +124,7 @@ export function ArchiveCylinder() {
         }
     })
 
-    const texturePaths = useMemo(() => PROJECTS_DATA.map((p) => p.logo || p.mark), [])
-    const textures = useTexture(texturePaths)
+    const textures = useTexture(LOGOS)
 
     return (
         <group

@@ -7,7 +7,7 @@ import { useMagiStore, scannerInput } from './store'
 import { DataIngestion } from './DataIngestion'
 import React, { useRef, useState, useEffect, useMemo, Suspense } from 'react'
 import * as THREE from 'three'
-import { ArchiveCylinder } from './archivecylinder'
+import { ArchiveCylinder, preloadLogos } from './archivecylinder'
 import { ProjectExpandedView } from './ProjectExpandedView'
 import { PROJECTS_DATA } from './projectsData'
 import { hasWebGL } from './webgl'
@@ -1455,6 +1455,7 @@ function AnimatedRoutes({ uiVisible, setUiVisible }) {
 export default function App() {
   const [uiVisible, setUiVisible] = useState(false);
   useScannerInput();
+  useEffect(() => { if (hasWebGL) preloadLogos() }, []);
   const theme = useMagiStore((state) => state.theme);
   const activeTheme = { infil: theme?.infil || '#FFB000', infilAlt: theme?.infilAlt || '#42ea96', breach: theme?.breach || '#FF3333' };
 
