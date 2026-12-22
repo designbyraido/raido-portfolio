@@ -24,6 +24,7 @@ uniform vec2 uLayers;
 uniform float uScan;
 uniform vec4 uWave;
 uniform float uLow;
+uniform float uThump;
 uniform vec2 uCenter;
 uniform vec3 uPings[4];
 uniform vec2 uShift;
@@ -159,7 +160,7 @@ float groundAt(vec2 grid) {
         float spike = step(0.88, fract(sin(dot(gridPoint, vec2(12.9898, 78.233))) * 43758.5453)) * smoothstep(0.25, 0.6, pitch);
 
         float distanceRise = mix(0.4, 1.0, smoothstep(0.0, 40.0, perfectPos.y));
-        float songHeight = song.r * mix(19.0, 9.0, pitch) + song.g * 2.0 + song.b * spike * 12.0 * (1.0 - uScan);
+        float songHeight = song.r * mix(19.0, 9.0, pitch) + song.g * 5.0 + song.b * spike * 12.0 * (1.0 - uScan);
         songHeight *= distanceRise * uSongAmount * mix(1.0, 0.85, uScan);
 
         elevation = elevation * mix(1.0, mix(0.12, 0.03, uScan), uSongAmount * (1.0 - uHasImage)) + songHeight;
@@ -184,8 +185,8 @@ float groundAt(vec2 grid) {
         float front = smoothstep(6.0, -10.0, bowl.y);
         float reach = length(bowl * vec2(1.0, mix(0.5, 0.38, front)));
         elevation *= mix(1.0, smoothstep(3.0, mix(20.0, 34.0, front), reach), presence * mix(0.85, 0.95, front));
-        elevation += (ring.g * 4.0 + ring.r * 2.0) * exp(-near / 15.0) * smoothstep(1.0, 6.0, near) * mix(0.05, 1.0, smoothstep(-2.0, 12.0, bowl.y));
-        elevation -= presence * 6.5 * exp(-reach * reach / 75.0);
+        elevation += (ring.g * 10.0 + ring.r * 2.0) * exp(-near / 20.0) * smoothstep(1.0, 6.0, near) * mix(0.05, 1.0, smoothstep(-2.0, 12.0, bowl.y));
+        elevation -= presence * (6.0 + uThump * uSongAmount * 5.5) * exp(-reach * reach / 75.0);
         vLandSignal = mix(vLandSignal, 1.0, presence * exp(-near * near / 200.0));
     }
 

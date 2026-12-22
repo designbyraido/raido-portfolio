@@ -225,6 +225,7 @@ function BackgroundRadar() {
         uShift: { value: new THREE.Vector2() },
         uFrac: { value: new THREE.Vector2() },
         uLow: { value: 0 },
+        uThump: { value: 0 },
         uCenter: { value: new THREE.Vector2(-6, -5) },
         uKick: { value: 0 },
         uLamp: { value: new THREE.Color(0.86, 0.94, 1) },
@@ -261,6 +262,7 @@ function BackgroundRadar() {
       uniform vec4 uSweep;
       uniform vec2 uCenter;
       uniform float uKick;
+      uniform float uThump;
       uniform vec3 uLamp;
       uniform vec3 uHot;
       uniform vec3 uPings[4];
@@ -302,7 +304,7 @@ function BackgroundRadar() {
           slope *= sign(slope.z + 0.0001);
           float lit = max(0.0, dot(slope, normalize(vec3(-under, 9.0 - vElevation))));
           vec3 lamp = mix(uLamp, uHot, uKick * 0.35);
-          float flare = 0.6 + uKick * 0.45;
+          float flare = 0.6 + uThump * 0.6;
           finalColor += lamp * lit * pool * flare * 0.22;
           finalColor += lamp * greenLine * pool * flare * 0.75;
           // Taps: the lines turn red where the ring passes.
@@ -510,6 +512,7 @@ function BackgroundRadar() {
       }
       uniforms.uSongAmount.value = song.amount
       uniforms.uKick.value = song.now[BANDS]
+      uniforms.uThump.value = song.thump
       uniforms.uHasImage.value = displacementTexture ? 1 : 0
       uniforms.uSongWidth.value = Math.max(8, state.size.width / state.camera.zoom * 0.55)
     }

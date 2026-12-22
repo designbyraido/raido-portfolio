@@ -65,6 +65,8 @@ export function createSongHistory() {
     let lastKick = -Infinity
     let kickId = 0
     let accent = 0
+    let thump = 0
+    let bassline = 0
     const calm = new Float32Array(BANDS)
     const calmBefore = new Float32Array(BANDS)
     let hardest = 0.08
@@ -75,6 +77,7 @@ export function createSongHistory() {
         pings: [], // taps on the ground: position and start time
         project: null,
         head: 0,
+        thump: 0,
         amount: 0, // 0 is the usual landscape, 1 is the song
         update(delta) {
             const { audioData, kickData } = useMagiStore.getState()
@@ -108,10 +111,19 @@ export function createSongHistory() {
 
             accent *= Math.exp(-7 * step)
 
-            // The ground gets a slower version of each band, so it rolls in long hills instead of jittering.
+            // What the ground feels of the low end: the kick, or the bass jumping above where it has been. It hits at
+            // once and lets go slowly enough to see. A bassline that just holds would pin the ground down.
+            const thumpBefore = thump
+            const bass = (now[0] + now[1] + now[2]) / 3
+            const low = Math.max(now[KICK] * 1.15, Math.min(1, (bass - bassline) * 1.8))
+            bassline += (bass - bassline) * (1 - Math.exp(-2.5 * step))
+            thump += (low - thump) * (1 - Math.exp(-(low > thump ? 60 : 5) * step))
+            history.thump = thump
+
+            // The ground gets a slower version of each band, so it rolls in long hills instead of jittering. The bass stays quick.
             calm.forEach((value, b) => {
                 calmBefore[b] = value
-                calm[b] += (now[b] - value) * (1 - Math.exp(-5 * step))
+                calm[b] += (now[b] - value) * (1 - Math.exp(-(b < 4 ? 14 : 5) * step))
             })
 
             const from = history.head
@@ -119,7 +131,7 @@ export function createSongHistory() {
             for (let slot = Math.floor(from) + 1; slot <= history.head; slot++) {
                 const mix = (slot - from) / (history.head - from)
                 const at = (c) => THREE.DataUtils.toHalfFloat(last[c] + (now[c] - last[c]) * mix)
-                const kickValue = at(KICK)
+                const kickValue = THREE.DataUtils.toHalfFloat(thumpBefore + (thump - thumpBefore) * mix)
                 const hatValue = at(HATS)
                 const accentValue = THREE.DataUtils.toHalfFloat(accent)
                 for (let b = 0; b < BANDS; b++) {

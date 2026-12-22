@@ -24,7 +24,7 @@ const SHAPE = /* glsl */`
       float delay = (0.5 - 0.5 * w.y) * 0.3;
       vec4 song = texture2D(uSong, vec2((uSongHead - 1.0 - delay * ${SONG_RATE}.0) / ${SONG_SIZE}.0, 0.05 + abs(w.x) * 0.6)) * uSongAmount;
       float body = noise(n * 1.15 + uTime * 0.25) * 1.15 + noise(n * 2.3 - uTime * 0.3) * 0.3;
-      return 1.5 + (body * uPush + song.g * 0.3 + song.r * 0.25 + noise(n * 3.5 + uTime * 1.5) * uHats * 0.14) * uRoom;
+      return 1.5 + (body * uPush + song.g * 0.42 + song.r * 0.25 + noise(n * 3.5 + uTime * 1.5) * uHats * 0.14) * uRoom;
   }
 `
 
@@ -200,6 +200,7 @@ export function Glass({ shape, source, coarse }) {
         const song = liveSong.current
         const now = song?.now
         const kick = now ? now[BANDS] : 0
+        const thump = song?.thump || 0
         uniforms.uTime.value = state.clock.elapsedTime
         uniforms.uKick.value = kick
         const { theme } = useMagiStore.getState()
@@ -225,7 +226,7 @@ export function Glass({ shape, source, coarse }) {
         uniforms.uLine.value = 0.6 * state.viewport.dpr
 
         // The kick pushes it up off the ground, and it drops back.
-        glassBounce.speed += (-glassBounce.y * 160 - glassBounce.speed * 13 + kick * 26) * delta
+        glassBounce.speed += (-glassBounce.y * 160 - glassBounce.speed * 13 + thump * 40) * delta
         glassBounce.y += glassBounce.speed * delta
 
         // The landscape is drawn just before this on its own canvas, so it can be read as a picture.
@@ -250,7 +251,7 @@ export function Glass({ shape, source, coarse }) {
         }
 
         ref.current.rotation.copy(source.current.rotation)
-        ref.current.scale.setScalar(1 + kick * 0.1 * uniforms.uRoom.value + touched * 0.06)
+        ref.current.scale.setScalar(1 + thump * 0.13 * uniforms.uRoom.value + touched * 0.06)
         source.current.visible = false
     })
 
