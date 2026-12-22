@@ -37,12 +37,14 @@ const GalleryVideo = ({ src, className, onClick }) => {
     )
 }
 
-const MediaRenderer = ({ src, alt, isLogo = false, onClick }) => {
+const MediaRenderer = ({ src, alt, isLogo = false, fill = false, onClick }) => {
     if (!src) return null;
 
     const isVideo = src.match(/\.(mp4|webm|mov)$/i);
 
-    const mediaClasses = isLogo
+    const mediaClasses = fill
+        ? "w-full h-full block object-cover cursor-pointer"
+        : isLogo
         ? "max-w-full max-h-full object-contain transition-opacity duration-500 cursor-pointer"
         : "w-full h-auto block opacity-80 group-hover:opacity-100 transition-opacity duration-500 cursor-pointer";
 
@@ -308,17 +310,70 @@ const ProjectFacts = ({ facts, theme, className = '' }) => {
     )
 }
 
-// Matches Tailwind's md (768px) and lg (1024px) breakpoints.
-const getColumnCount = () => (window.innerWidth >= 1024 ? 3 : window.innerWidth >= 768 ? 2 : 1)
+// Phones: landscape pieces get the full width, the rest pair up. An odd one out leads on its own.
+const phoneRows = (items) => {
+    const rows = []
+    let run = []
+    const flush = () => {
+        if (run.length % 2) rows.push([run.shift()])
+        while (run.length) rows.push(run.splice(0, 2))
+    }
+    items.forEach((item) => {
+        if (item.ratio > 1.2) { flush(); rows.push([item]) } else run.push(item)
+    })
+    flush()
+    return rows
+}
 
-const useColumnCount = () => {
-    const [count, setCount] = useState(getColumnCount)
+// Narrow rows stop here instead of growing taller than the screen.
+const MAX_ROW_HEIGHT = 640
+
+const GallerySections = ({ sections, projectTitle, theme, isPhone, onOpen }) => (
+    <div className="flex flex-col">
+        {sections.map((section, s) => (
+            <section key={s} className={section.title ? (s ? 'mt-14 md:mt-20' : '') : 'mt-4 md:mt-5'}>
+                {section.title && (
+                    <header className="mb-4 md:mb-5">
+                        <h2 className="font-serif text-3xl md:text-4xl" style={{ color: theme.breach }}>{section.title}</h2>
+                        {section.note && <p className="mt-1 font-body text-sm md:text-[15px] text-[#f5f3ef] opacity-90">{section.note}</p>}
+                    </header>
+                )}
+                <div className="flex flex-col gap-4">
+                    {(isPhone ? phoneRows(section.items) : [section.items]).map((row, i) => (
+                        <div key={i} className="flex gap-3 md:gap-5" style={{ maxWidth: isPhone ? undefined : row.reduce((sum, item) => sum + item.ratio, 0) * MAX_ROW_HEIGHT }}>
+                            {row.map((item) => (
+                                <figure key={item.src} className="min-w-0" style={{ flex: `${item.ratio * 10} 1 0%`, maxWidth: row.length === 1 && item.ratio < 0.6 ? '60%' : undefined }}>
+                                    <button
+                                        type="button"
+                                        onClick={() => onOpen(item.src)}
+                                        aria-label={`Open ${projectTitle}: ${item.caption || section.title || 'image'}`}
+                                        className="block w-full overflow-hidden bg-black border border-[#222222] [@media(hover:hover)]:hover:border-[var(--hover-border)] focus-visible:border-[var(--hover-border)] focus:outline-none transition-colors duration-300"
+                                        style={{ aspectRatio: item.ratio }}
+                                    >
+                                        <MediaRenderer src={item.src} alt="" fill />
+                                    </button>
+                                    {item.caption && <figcaption className="mt-2 font-mono text-[11px] md:text-xs leading-snug text-[#bdbdbd]">{item.caption}</figcaption>}
+                                </figure>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </section>
+        ))}
+    </div>
+)
+
+// Matches Tailwind's md breakpoint.
+const phoneQuery = window.matchMedia('(max-width: 767px)')
+
+const useIsPhone = () => {
+    const [isPhone, setIsPhone] = useState(phoneQuery.matches)
     useEffect(() => {
-        const onResize = () => setCount(getColumnCount())
-        window.addEventListener('resize', onResize)
-        return () => window.removeEventListener('resize', onResize)
+        const update = () => setIsPhone(phoneQuery.matches)
+        phoneQuery.addEventListener('change', update)
+        return () => phoneQuery.removeEventListener('change', update)
     }, [])
-    return count
+    return isPhone
 }
 
 export function ProjectExpandedView({ expandedProjectIndex }) {
@@ -328,7 +383,14 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
     const setLightboxMedia = useMagiStore(state => state.setLightboxMedia)
     const [isVisible, setIsVisible] = useState(false)
     const [activeProject, setActiveProject] = useState(null)
-    const columnCount = useColumnCount()
+    const isPhone = useIsPhone()
+    const scrollRef = useRef(null)
+
+    // Fade the current project out before swapping in the next one.
+    const goToProject = (index) => {
+        setIsVisible(false)
+        setTimeout(() => useMagiStore.setState({ activeArchiveIndex: index, expandedProject: index }), 350)
+    }
 
     useEffect(() => {
         if (expandedProjectIndex !== null) {
@@ -337,12 +399,12 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                 setTheme(project.theme)
             }
             setActiveProject(expandedProjectIndex)
-            const timer = setTimeout(() => setIsVisible(true), 800)
+            if (scrollRef.current) scrollRef.current.scrollTop = 0
+            const timer = setTimeout(() => setIsVisible(true), activeProject === null ? 800 : 80)
             return () => clearTimeout(timer)
         } else {
             setIsVisible(false)
-            // Stock color scheme reset when backing out of a project normally
-            setTheme({ infil: '#FFB000', infilAlt: '#42ea96', breach: '#FF3333' })
+            useMagiStore.getState().resetTheme()
             const timer = setTimeout(() => setActiveProject(null), 800)
             return () => clearTimeout(timer)
         }
@@ -351,7 +413,8 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
     if (activeProject === null) return null
 
     const project = PROJECTS_DATA[activeProject] || PROJECTS_DATA[0]
-    const gallery = (project.images || []).map((item) => (typeof item === 'string' ? { src: item } : item))
+    const total = PROJECTS_DATA.length
+    const neighbors = [['Previous', '<', (activeProject + total - 1) % total], ['Next', '>', (activeProject + 1) % total]]
 
     return (
         <div
@@ -365,88 +428,56 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                 .project-scroll { scrollbar-width: thin; scrollbar-color: ${theme.breach} transparent; }
             `}</style>
 
-            <div className="w-full flex-1 min-h-0 mt-14 lg:mt-16 pointer-events-auto overflow-y-auto overflow-x-hidden project-scroll">
+            <div className="w-full flex-1 min-h-0 mt-14 lg:mt-16 pointer-events-auto overflow-y-auto overflow-x-hidden project-scroll" ref={scrollRef}>
 
                 <div className="w-full max-w-7xl mx-auto flex flex-col px-4 md:px-12 lg:px-16 pt-4 md:pt-8 pb-24">
 
-                    <div className="flex flex-col lg:flex-row justify-between items-start gap-8 lg:gap-12 w-full mb-16">
-                        <div className="flex-1 flex flex-col w-full">
-                            <div className="flex flex-col gap-4 md:gap-5 mb-8">
-                                {/* FIX: Removed 'translate-y' logic so text fades cleanly without snapping */}
-                                <h1
-                                    className={`text-5xl md:text-7xl lg:text-8xl font-serif transition-opacity duration-700 delay-[200ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}
-                                    style={{ color: theme.breach }}
-                                >
-                                    {project.title}
-                                </h1>
-                                <div className={`flex flex-col md:flex-row md:flex-wrap gap-x-6 gap-y-1 md:gap-y-2 font-mono text-xs md:text-[13px] tracking-wider mt-2 md:mt-0 transition-opacity duration-700 delay-[300ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
-                                    {project.roles.map((role, i) => (
-                                        <span key={i} className="md:whitespace-nowrap" style={{ color: theme.infil }}>{role}</span>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <ProjectFacts
-                                facts={project.facts}
-                                theme={theme}
-                                className={`mt-2 mb-4 lg:mb-10 transition-opacity duration-700 delay-[400ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}
-                            />
-
-                            {/* Mobile Logo Area */}
-                            <div className={`flex lg:hidden w-full h-48 md:h-64 justify-center items-center my-6 transition-opacity duration-1000 delay-[400ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
-                                {project.logo || project.cover ? (
-                                    <MediaRenderer src={project.logo || project.cover} alt={project.logo ? `${project.title} logo` : project.title} isLogo={true} onClick={(src) => setLightboxMedia(src)} />
-                                ) : (
-                                    <div className="text-6xl md:text-8xl font-black tracking-tighter opacity-10 text-center">
-                                        {project.title.toUpperCase()}
-                                    </div>
-                                )}
-                            </div>
-
-                            <p
-                                className={`text-sm md:text-base leading-relaxed text-[#f5f3ef] opacity-90 max-w-2xl font-body transition-opacity duration-700 delay-[500ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}
-                                style={{ whiteSpace: 'pre-line' }}
-                                dangerouslySetInnerHTML={{ __html: project.description }}
-                            />
-                        </div>
-
-                        {/* Desktop Logo Area */}
-                        <div className={`hidden lg:flex flex-1 w-full max-h-[50vh] justify-center items-center p-8 transition-opacity duration-1000 delay-[600ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
-                            {project.logo || project.cover ? (
-                                <MediaRenderer src={project.logo || project.cover} alt={project.logo ? `${project.title} logo` : project.title} isLogo={true} onClick={(src) => setLightboxMedia(src)} />
-                            ) : (
-                                <div className="w-full h-full flex justify-center items-center">
-                                    <div className="text-8xl md:text-9xl font-black tracking-tighter opacity-10 text-center">
-                                        {project.title.toUpperCase()}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    </div>
-
-                    {/* Masonry Gallery: items fill across rows so the first entries in projectsData lead each column */}
-                    <div
-                        className={`flex gap-3 md:gap-4 items-start transition-opacity duration-1000 delay-[600ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}
-                        style={{ '--hover-border': theme.infil }}
-                    >
-                        {Array.from({ length: columnCount }, (_, col) => (
-                            <div key={col} className="flex-1 min-w-0 flex flex-col gap-3 md:gap-4">
-                                {gallery.map((item, index) => index % columnCount === col && (
-                                    <div
-                                        key={index}
-                                        className="w-full bg-[#050505] border border-[#222222] hover:border-[var(--hover-border)] relative overflow-hidden group transition-colors duration-500"
-                                    >
-                                        <MediaRenderer src={item.src} alt={item.caption || `${project.title} gallery item ${index + 1}`} onClick={(src) => setLightboxMedia(src)} />
-                                        {item.caption && (
-                                            <div className="px-3 py-2 border-t border-[#222222] font-mono text-[11px] tracking-wider text-[#bdbdbd]">
-                                                {item.caption}
-                                            </div>
-                                        )}
-                                    </div>
+                    <div className={`grid grid-cols-1 lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr] gap-x-10 xl:gap-x-14 gap-y-7 lg:gap-y-8 w-full mb-14 md:mb-20 transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
+                        <button
+                            type="button"
+                            onClick={() => setLightboxMedia(project.hero)}
+                            aria-label={`Open ${project.title} image`}
+                            className={`block w-full self-start lg:col-start-2 lg:row-start-1 focus:outline-none border border-transparent focus-visible:border-white ${project.facts ? '' : 'lg:row-span-2'}`}
+                        >
+                            <img src={project.hero} alt="" className={`block w-full h-auto ${project.heroBackground ? 'object-contain' : 'object-cover'}`} style={{ aspectRatio: project.heroRatio, objectPosition: project.heroPosition, backgroundColor: project.heroBackground }} />
+                        </button>
+                        <div className={`lg:col-start-1 lg:row-start-1 ${project.facts ? 'lg:row-span-2' : ''}`}>
+                            <h1 className="text-5xl md:text-7xl font-serif lg:-mt-3" style={{ color: theme.breach }}>{project.title}</h1>
+                            <div className="flex flex-col md:flex-row md:flex-wrap gap-x-6 gap-y-1 font-mono text-xs md:text-[13px] tracking-wider mt-4">
+                                {project.roles.map((role) => (
+                                    <span key={role} className="md:whitespace-nowrap" style={{ color: theme.infil }}>{role}</span>
                                 ))}
                             </div>
-                        ))}
+                            <ProjectFacts facts={project.facts} theme={theme} className="mt-7" />
+                        </div>
+                        <p
+                            className={`${project.facts ? 'lg:col-start-2' : 'lg:col-start-1'} lg:row-start-2 text-sm md:text-base leading-relaxed text-[#f5f3ef] opacity-90 max-w-2xl font-body`}
+                            style={{ whiteSpace: 'pre-line' }}
+                            dangerouslySetInnerHTML={{ __html: project.description }}
+                        />
                     </div>
+
+                        <div className={`transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`} style={{ '--hover-border': theme.infil }}>
+                            <GallerySections sections={project.sections} projectTitle={project.title} theme={theme} isPhone={isPhone} onOpen={setLightboxMedia} />
+                        </div>
+
+                    <nav aria-label="More projects" className={`mt-16 md:mt-20 grid grid-cols-2 gap-px border transition-opacity duration-500 ${isVisible ? 'opacity-100' : 'opacity-0'}`} style={{ backgroundColor: theme.breach, borderColor: theme.breach }}>
+                        {neighbors.map(([label, arrow, index]) => (
+                            <button
+                                key={label}
+                                type="button"
+                                onClick={() => goToProject(index)}
+                                className={`group bg-[#090A0C] [@media(hover:hover)]:hover:!bg-[color:var(--theme-breach)] min-h-[84px] md:min-h-[112px] px-4 md:px-6 py-4 flex items-center gap-4 md:gap-6 transition-colors duration-300 ${label === 'Next' ? 'flex-row-reverse text-right' : 'text-left'}`}
+                                style={{ color: theme.breach }}
+                            >
+                                <span className="font-mono text-2xl font-black [@media(hover:hover)]:group-hover:text-[#090A0C]">{arrow}</span>
+                                <span className="min-w-0 flex-1 [@media(hover:hover)]:group-hover:text-[#090A0C]">
+                                    <span className="block font-mono text-[11px] md:text-xs tracking-[0.2em] uppercase">{label}</span>
+                                    <span className="block !font-serif text-2xl md:text-3xl leading-tight mt-1">{PROJECTS_DATA[index].title}</span>
+                                </span>
+                            </button>
+                        ))}
+                    </nav>
 
                     <div className={`mt-16 flex flex-col gap-4 max-w-xl transition-opacity duration-1000 delay-[600ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
                         <div className="font-mono text-xs md:text-sm tracking-[0.2em] uppercase" style={{ color: theme.breach }}>

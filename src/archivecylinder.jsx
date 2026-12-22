@@ -119,11 +119,7 @@ export function ArchiveCylinder() {
         }
     })
 
-    const texturePaths = useMemo(() => PROJECTS_DATA.map(p => {
-        if (p.logo || p.mark || p.cover) return p.logo || p.mark || p.cover;
-        const validImage = p.images && p.images.map(img => typeof img === 'string' ? img : img.src).find(src => !src.toLowerCase().endsWith('.mp4'));
-        return validImage || '/project_thumb_1_1781201731671.png';
-    }), [PROJECTS_DATA])
+    const texturePaths = useMemo(() => PROJECTS_DATA.map((p) => p.logo || p.mark), [])
     const textures = useTexture(texturePaths)
 
     return (
@@ -173,7 +169,7 @@ function ProjectCard({ index, project, numItems, radius, theme, args, cylinderRo
         let texAspect = w / h
         if (isNaN(texAspect) || !isFinite(texAspect)) texAspect = 1.0
 
-        const isLogo = project.logo || project.mark ? 1.0 : 0.0
+        const isLogo = 1.0
         const cardAspect = args[0] / args[1]
 
         const colorArray = [

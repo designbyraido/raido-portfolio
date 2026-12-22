@@ -11,6 +11,7 @@ import { ArchiveCylinder } from './archivecylinder'
 import { ProjectExpandedView } from './ProjectExpandedView'
 import { PROJECTS_DATA } from './projectsData'
 import { hasWebGL } from './webgl'
+import { TRACKS, usePlayer } from './player'
 import { SafeCanvas, StaticBackdrop, ScannerFallback, ArchiveIndex } from './SafeCanvas'
 import { CopyEmail, LinkBlock, LinkCell, CONTACT_EMAIL, LINKEDIN_URL, RESUME_PATH } from './CopyEmail'
 
@@ -885,10 +886,39 @@ function DataTicker() {
   }, []);
 
   return (
-    <div className="w-full border-t border-b border-infil bg-[#090A0C] overflow-hidden py-1 lg:py-1.5 select-none flex items-center whitespace-nowrap shadow-infil shrink-0">
+    <div className="flex-1 min-w-0 overflow-hidden py-1 lg:py-1.5 select-none flex items-center whitespace-nowrap">
       <div ref={tickerRef} className="font-mono text-xs lg:text-sm text-infil tracking-widest uppercase flex items-center">
         <span>{text.repeat(3)}</span><span>{text.repeat(3)}</span>
       </div>
+    </div>
+  )
+}
+
+// Appears on every page once music has played, so it can be paused without going back to Home.
+// The tap area reaches past the bar's edges to stay finger-sized.
+function MusicButton() {
+  const { playing, current, toggle } = usePlayer()
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      aria-label={playing ? 'Pause music' : 'Play music'}
+      className="relative shrink-0 self-stretch flex items-center gap-2 px-3 bg-infil text-[#090A0C] font-mono font-bold text-xs lg:text-sm tracking-widest uppercase whitespace-nowrap before:absolute before:-inset-y-2 before:inset-x-0"
+    >
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+        {playing ? <path d="M1 0h4v12H1zM7 0h4v12H7z" /> : <path d="M1 0l11 6-11 6z" />}
+      </svg>
+      <span className="!text-[#090A0C]">{playing ? 'Pause' : 'Play'}<span className="hidden md:inline !text-[#090A0C]"> {TRACKS[current].name}</span></span>
+    </button>
+  )
+}
+
+function StatusBar() {
+  const started = usePlayer((state) => state.started)
+  return (
+    <div className={`w-full border-t border-b border-infil bg-[#090A0C] shadow-infil shrink-0 flex items-center ${started ? '' : '[@media(max-height:500px)]:hidden'}`}>
+      <DataTicker />
+      {started && <MusicButton />}
     </div>
   )
 }
@@ -1131,9 +1161,10 @@ function Home({ uiVisible, setUiVisible }) {
 
           <TerminalPanel title="BIO" flexClass={`flex flex-col shrink-0 transition-all duration-700 ease-in-out ${uiVisible ? 'delay-75 opacity-100 translate-x-0' : 'delay-300 opacity-0 translate-x-8'}`}>
             <div className="flex flex-col gap-3 tracking-normal font-body">
-              <p>I'm a multidisciplinary designer with 10 years of experience, trained as an industrial designer: a Bachelor's in Industrial Design from Universidad Veritas in Costa Rica and a Master's in Product Design and Development from ELISAVA in Barcelona.</p>
-              <p>Branding is where I spend most of my time, but the work usually spills into other things: 3D and product visualization, motion design, signage and interiors, video editing, and the music and sound design I make as Raido.</p>
-              <p>I've worked with boutique studios and clients in Costa Rica, Mexico, Panama and the US. I've been freelancing full-time since 2024, and I'm the co-founder and art director of OHM, Albany's electronic music and digital arts nonprofit. Originally from Costa Rica, now based in Albany, New York.</p>
+              <p>I'm a brand designer and art director with ten years of experience. Most of my projects start with an identity and grow into posters, websites, motion, signage or whatever else they need.</p>
+              <p>These days I'm the co-founder and art director of OHM, an electronic music and digital arts nonprofit in Albany. I also freelance, and I've worked with studios and clients in Costa Rica, Mexico, Panama and the US.</p>
+              <p>I trained as an industrial designer, first at Universidad Veritas in Costa Rica and then at ELISAVA in Barcelona for my Master's. I also make music as Raido.</p>
+              <p>Brands I've worked on: Honda, Motorola, Marriott, tiki, The Night Owl, Café Olympia, Kinkara, Nucleo and The Publica.</p>
             </div>
           </TerminalPanel>
 
@@ -1165,8 +1196,8 @@ function Home({ uiVisible, setUiVisible }) {
           </div>
 
           <TerminalPanel
-            title="EXTERNAL INGESTION"
-            flexClass={`flex flex-col w-full shrink-0 h-80 xl:h-auto xl:flex-1 xl:min-h-[320px] transition-all duration-700 ease-in-out ${uiVisible ? 'delay-300 opacity-100 translate-x-0' : 'delay-75 opacity-0 translate-x-8'}`}
+            title="SOUND AND IMAGE"
+            flexClass={`flex flex-col w-full shrink-0 h-[31rem] md:h-[25rem] xl:h-auto xl:flex-1 xl:min-h-[320px] transition-all duration-700 ease-in-out ${uiVisible ? 'delay-300 opacity-100 translate-x-0' : 'delay-75 opacity-0 translate-x-8'}`}
           >
             <div className="uppercase w-full flex flex-col flex-1 min-h-0">
               <DataIngestion uiVisible={uiVisible} />
@@ -1342,8 +1373,8 @@ function Archive() {
       if (state.lightboxMedia !== null) {
         state.setLightboxMedia(null);
       }
-      // Guarantee stock theme restores
-      state.setTheme({ infil: '#FFB000', infilAlt: '#42ea96', breach: '#FF3333' });
+      // Hand the colors back
+      state.resetTheme();
       document.title = DEFAULT_TITLE;
     }
   }, [])
@@ -1402,7 +1433,6 @@ function Archive() {
         {!showIndex && (
           <>
             <div className={`absolute bottom-4 right-4 [@media(max-height:500px)]:hidden text-breach font-mono text-[9px] md:text-[10px] pointer-events-none z-10 flex flex-col items-end transition-opacity duration-500 ${expandedProject !== null ? 'opacity-0' : 'opacity-100'}`}>
-              <span>SECTOR 22GR</span>
               <span className="animate-crt-flicker opacity-80">[ DRAG OR SCROLL ]</span>
             </div>
             {[['<', -1, 'Previous project', 'left-4'], ['>', 1, 'Next project', 'left-[4.25rem] md:left-auto md:right-4']].map(([symbol, dir, label, side]) => (
@@ -1566,7 +1596,8 @@ export default function App() {
 
             <div ref={mainScrollRef} className={`absolute inset-0 flex flex-col gap-2 ${uiVisible ? 'overflow-hidden' : ''} pointer-events-none p-3 md:p-5 lg:p-6`}>
 
-              <div className={`transition-all duration-1000 ease-in-out pointer-events-auto shrink-0 flex flex-col gap-2 ${uiVisible ? 'opacity-100 translate-y-0' : 'opacity-0 !pointer-events-none -translate-y-4'}`}>
+              {/* Stays above the page: content scrolled up behind the header would otherwise catch its taps. */}
+              <div className={`relative z-20 transition-all duration-1000 ease-in-out pointer-events-auto shrink-0 flex flex-col gap-2 ${uiVisible ? 'opacity-100 translate-y-0' : 'opacity-0 !pointer-events-none -translate-y-4'}`}>
 
                 <div className="animate-crt-flicker bg-[#090A0C] border border-infil w-full flex flex-col md:flex-row md:justify-between shrink-0">
                   <div className="flex md:hidden items-stretch justify-between">
@@ -1591,7 +1622,7 @@ export default function App() {
                   </Link>
                 </div>
 
-                <div className="[@media(max-height:500px)]:hidden"><DataTicker /></div>
+                <StatusBar />
               </div>
 
               <main className="w-full flex-1 flex flex-col min-h-0 bg-transparent pointer-events-none">

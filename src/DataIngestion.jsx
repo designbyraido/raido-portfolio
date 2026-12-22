@@ -2,6 +2,7 @@ import React, { useRef, useState, useEffect } from 'react'
 import * as THREE from 'three'
 import { useMagiStore } from './store'
 import { hasWebGL } from './webgl'
+import { TRACKS, usePlayer } from './player'
 
 const extractPaletteFromImage = (img, callback) => {
     try {
@@ -226,9 +227,7 @@ const generateRandomTopology = () => {
 
 export function DataIngestion({ uiVisible = true }) {
     const setDisplacementTexture = useMagiStore(state => state.setDisplacementTexture)
-    const setAudioData = useMagiStore(state => state.setAudioData)
-    const setKickData = useMagiStore(state => state.setKickData)
-    const setTheme = useMagiStore(state => state.setTheme)
+    const setTheme = useMagiStore(state => state.setBaseTheme)
     const randomizeShape = useMagiStore(state => state.randomizeShape)
 
     const [scrollbarVisible, setScrollbarVisible] = useState(true);
@@ -249,100 +248,8 @@ export function DataIngestion({ uiVisible = true }) {
         };
     }, []);
 
-    const mainAudioRef = useRef(null)
-    const sideAudioRef = useRef(null)
-    const mainAnalyserRef = useRef(null)
-    const kickAnalyserRef = useRef(null)
-    const dataArrayRef = useRef(null)
-    const kickArrayRef = useRef(null)
-    const reqRef = useRef(null)
-
-    const PRELOADED_TRACKS = [
-        { title: 'Raido - Sol Dos', main: '/audio/Raido - Sol Dos.mp3', side: '/audio/Raido - Sol Dos_KICK.mp3' },
-        { title: 'Raido - Shaker', main: '/audio/Raido - Shaker.mp3', side: '/audio/Raido - Shaker_KICK.mp3' },
-        { title: 'Raido - RVN', main: '/audio/Raido - RVN.mp3', side: '/audio/Raido - RVN_KICK.mp3' },
-        { title: 'Raido - Empire Plaza', main: '/audio/Raido - Empire Plaza.mp3', side: '/audio/Raido - Empire Plaza_KICK.mp3' },
-        { title: 'Raido - Spoiled', main: '/audio/Raido - Spoiled.mp3', side: '/audio/Raido - Spoiled_KICK.mp3' }
-    ];
-
-    const [currentTrack, setCurrentTrack] = useState(0);
-    const [isPlaying, setIsPlaying] = useState(false);
-    const [progress, setProgress] = useState(0);
-    const [volume, setVolume] = useState(0.6);
+    const { current: currentTrack, playing: isPlaying, progress, volume, toggle, select, seek, setVolume } = usePlayer()
     const canvasRef = useRef(null);
-
-    const handleVolumeChange = (e) => {
-        const newVol = parseFloat(e.target.value);
-        setVolume(newVol);
-        if (mainAudioRef.current) {
-            mainAudioRef.current.volume = newVol;
-        }
-    };
-
-    const initAudio = () => {
-        if (!mainAudioRef.current) {
-            const AudioContext = window.AudioContext || window.webkitAudioContext;
-            const audioCtx = new AudioContext();
-
-            const mainAudio = new Audio(PRELOADED_TRACKS[currentTrack].main);
-            mainAudio.crossOrigin = "anonymous";
-            mainAudio.volume = volume;
-            mainAudioRef.current = mainAudio;
-
-            const sideAudio = new Audio(PRELOADED_TRACKS[currentTrack].side);
-            sideAudio.crossOrigin = "anonymous";
-            sideAudio.volume = 1.0;
-            sideAudioRef.current = sideAudio;
-
-            const mainSource = audioCtx.createMediaElementSource(mainAudio);
-            const sideSource = audioCtx.createMediaElementSource(sideAudio);
-
-            const mainAnalyser = audioCtx.createAnalyser();
-            mainAnalyser.fftSize = 1024;
-            mainAnalyser.minDecibels = -85;
-            mainAnalyser.maxDecibels = -5;
-            mainAnalyser.smoothingTimeConstant = 0.5;
-
-            const kickAnalyser = audioCtx.createAnalyser();
-            kickAnalyser.fftSize = 1024;
-            kickAnalyser.minDecibels = -85;
-            kickAnalyser.maxDecibels = -5;
-            kickAnalyser.smoothingTimeConstant = 0.0;
-
-            mainSource.connect(mainAnalyser);
-            mainAnalyser.connect(audioCtx.destination);
-            sideSource.connect(kickAnalyser);
-
-            mainAnalyserRef.current = mainAnalyser;
-            kickAnalyserRef.current = kickAnalyser;
-
-            dataArrayRef.current = new Uint8Array(mainAnalyser.frequencyBinCount);
-            kickArrayRef.current = new Uint8Array(kickAnalyser.frequencyBinCount);
-
-            mainAudio.addEventListener('timeupdate', () => {
-                setProgress((mainAudio.currentTime / mainAudio.duration) * 100 || 0);
-            });
-
-            mainAudio.addEventListener('ended', () => {
-                setIsPlaying(false);
-                setProgress(0);
-            });
-
-            const updateAudioData = () => {
-                if (!mainAnalyserRef.current || !kickAnalyserRef.current) return;
-
-                mainAnalyserRef.current.getByteFrequencyData(dataArrayRef.current);
-                setAudioData(dataArrayRef.current);
-
-                kickAnalyserRef.current.getByteFrequencyData(kickArrayRef.current);
-                if (setKickData) setKickData(kickArrayRef.current);
-
-                drawVisualizer(dataArrayRef.current);
-                reqRef.current = requestAnimationFrame(updateAudioData);
-            };
-            updateAudioData();
-        }
-    };
 
     const drawVisualizer = (dataArray) => {
         const canvas = canvasRef.current;
@@ -391,74 +298,22 @@ export function DataIngestion({ uiVisible = true }) {
         }
     };
 
-    const togglePlay = () => {
-        if (!mainAudioRef.current) {
-            initAudio();
-        }
-
-        if (isPlaying) {
-            mainAudioRef.current.pause();
-            if (sideAudioRef.current) sideAudioRef.current.pause();
-            setIsPlaying(false);
-        } else {
-            mainAudioRef.current.play().catch(e => console.log("Play failed:", e));
-            if (sideAudioRef.current) sideAudioRef.current.play().catch(e => console.log(e));
-            setIsPlaying(true);
-        }
-    };
-
-    const selectTrack = (index) => {
-        if (index === currentTrack && isPlaying) {
-            togglePlay();
-            return;
-        }
-
-        setCurrentTrack(index);
-
-        if (!mainAudioRef.current) {
-            initAudio();
-            setTimeout(() => {
-                if (mainAudioRef.current && sideAudioRef.current) {
-                    mainAudioRef.current.src = PRELOADED_TRACKS[index].main;
-                    sideAudioRef.current.src = PRELOADED_TRACKS[index].side;
-                    mainAudioRef.current.play();
-                    sideAudioRef.current.play().then(() => setIsPlaying(true));
-                }
-            }, 50);
-            return;
-        }
-
-        mainAudioRef.current.src = PRELOADED_TRACKS[index].main;
-        sideAudioRef.current.src = PRELOADED_TRACKS[index].side;
-        mainAudioRef.current.play();
-        sideAudioRef.current.play().then(() => setIsPlaying(true));
-    };
+    useEffect(() => {
+        let frame;
+        const draw = () => {
+            drawVisualizer(useMagiStore.getState().audioData);
+            frame = requestAnimationFrame(draw);
+        };
+        draw();
+        // Let the bars fall after a pause, then stop drawing.
+        const timer = isPlaying ? null : setTimeout(() => cancelAnimationFrame(frame), 1200);
+        return () => { cancelAnimationFrame(frame); clearTimeout(timer); };
+    }, [isPlaying]);
 
     const handleSeek = (e) => {
-        if (!mainAudioRef.current || !mainAudioRef.current.duration) return;
         const rect = e.currentTarget.getBoundingClientRect();
-        const clickX = e.clientX - rect.left;
-        const width = rect.width;
-        const newTime = (clickX / width) * mainAudioRef.current.duration;
-
-        mainAudioRef.current.currentTime = newTime;
-        if (sideAudioRef.current) sideAudioRef.current.currentTime = newTime;
-        setProgress((clickX / width) * 100);
+        seek((e.clientX - rect.left) / rect.width);
     };
-
-    useEffect(() => {
-        return () => {
-            if (reqRef.current) cancelAnimationFrame(reqRef.current);
-            if (mainAudioRef.current) {
-                mainAudioRef.current.pause();
-                mainAudioRef.current.src = "";
-            }
-            if (sideAudioRef.current) {
-                sideAudioRef.current.pause();
-                sideAudioRef.current.src = "";
-            }
-        };
-    }, []);
 
     const handleImageUpload = (e) => {
         const file = e.target.files[0]
@@ -498,31 +353,17 @@ export function DataIngestion({ uiVisible = true }) {
     return (
         <div className="flex flex-col gap-2 w-full flex-1 min-h-0">
             <style>{`
-                input[type=range].terminal-slider {
-                    -webkit-appearance: none;
-                    appearance: none;
-                    background: transparent;
-                }
-                input[type=range].terminal-slider::-webkit-slider-thumb {
-                    -webkit-appearance: none;
-                    appearance: none;
-                    width: 4px;
-                    height: 12px;
-                    background: var(--theme-infil);
-                    cursor: pointer;
-                }
-                input[type=range].terminal-slider::-moz-range-thumb {
-                    width: 4px;
-                    height: 12px;
-                    background: var(--theme-infil);
-                    cursor: pointer;
-                    border: none;
-                }
+                .terminal-slider { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+                .terminal-slider::-webkit-slider-runnable-track { height: 4px; background: linear-gradient(to right, var(--theme-infil) var(--level), #333 var(--level)); }
+                .terminal-slider::-moz-range-track { height: 4px; background: linear-gradient(to right, var(--theme-infil) var(--level), #333 var(--level)); }
+                .terminal-slider::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 20px; margin-top: -8px; background: var(--theme-infil); }
+                .terminal-slider::-moz-range-thumb { width: 10px; height: 20px; background: var(--theme-infil); border: none; border-radius: 0; }
+                .terminal-slider:focus-visible { outline: 1px solid var(--theme-infil); }
             `}</style>
 
             {hasWebGL && <div className="flex gap-1 sm:gap-2 w-full shrink-0">
                 <label className="cursor-pointer min-h-[44px] focus-within:bg-[#E0E0E0] focus-within:text-[#090A0C] text-center p-2 sm:p-2.5 border border-[#E0E0E0] text-[#E0E0E0] text-[9.5px] min-[380px]:text-[11px] sm:text-[13px] font-mono tracking-wider sm:tracking-widest hover:bg-[#E0E0E0] hover:text-[#090A0C] transition-colors flex-[1.5] flex items-center justify-center whitespace-nowrap overflow-hidden">
-                    [&nbsp;LOAD&nbsp;TOPOLOGY&nbsp;.JPG&nbsp;]
+                    [&nbsp;UPLOAD&nbsp;AN&nbsp;IMAGE&nbsp;]
                     <input type="file" accept="image/jpeg, image/png" className="sr-only" onChange={handleImageUpload} />
                 </label>
                 <button onClick={handleRandomizeTheme} className="cursor-pointer text-center p-2 sm:p-2.5 border border-[#E0E0E0] text-[#E0E0E0] text-[9.5px] min-[380px]:text-[11px] sm:text-[13px] font-mono tracking-wider sm:tracking-widest hover:bg-[#E0E0E0] hover:text-[#090A0C] transition-colors flex-[1] flex items-center justify-center whitespace-nowrap overflow-hidden">
@@ -536,10 +377,10 @@ export function DataIngestion({ uiVisible = true }) {
                 <div className="flex items-center gap-3 relative z-10 shrink-0">
                     <div className="flex-1 border border-[#222222] bg-[#050505] h-16 relative overflow-hidden flex items-center justify-center">
                         <canvas ref={canvasRef} width={200} height={64} className="absolute inset-0 w-full h-full" />
-                        {!isPlaying && progress === 0 && <span className="absolute text-[#333] font-mono text-[13px] tracking-widest pointer-events-none">AWAITING SIGNAL</span>}
+                        {!isPlaying && progress === 0 && <span className="absolute text-[#8a8a8a] font-mono text-[13px] tracking-widest pointer-events-none">PRESS PLAY</span>}
                     </div>
 
-                    <button onClick={togglePlay} aria-label={isPlaying ? 'Pause music' : 'Play music'} className="text-[#090A0C] bg-breach hover:bg-infil transition-colors w-12 h-16 shrink-0 flex items-center justify-center">
+                    <button onClick={toggle} aria-label={isPlaying ? 'Pause music' : 'Play music'} className="text-[#090A0C] bg-breach hover:bg-infil transition-colors w-12 h-16 shrink-0 flex items-center justify-center">
                         {isPlaying ? (
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
                         ) : (
@@ -553,10 +394,10 @@ export function DataIngestion({ uiVisible = true }) {
                 </div>
 
                 <div className="flex flex-col gap-1 relative z-10 mt-1 flex-1 min-h-0">
-                    <div className="flex justify-between items-center border-b border-[#333] pb-2 mb-1 shrink-0">
-                        <span className="text-infil font-mono text-[13px] uppercase tracking-widest opacity-50">AUDIO_SYS.OP // SELECT</span>
+                    <div className="flex justify-between items-center md:pb-1 mb-1 shrink-0">
+                        <span className="text-infil font-mono text-[13px] uppercase tracking-widest">My tracks</span>
 
-                        <div className="flex items-center gap-2 opacity-60 hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-2">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--theme-infil)">
                                 <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
                             </svg>
@@ -567,13 +408,9 @@ export function DataIngestion({ uiVisible = true }) {
                                 max="1"
                                 step="0.01"
                                 value={volume}
-                                onChange={handleVolumeChange}
-                                className="terminal-slider w-16 h-[2px] outline-none bg-[#1a1a1a]"
-                                style={{
-                                    backgroundImage: `linear-gradient(var(--theme-infil), var(--theme-infil))`,
-                                    backgroundSize: `${volume * 100}% 100%`,
-                                    backgroundRepeat: 'no-repeat'
-                                }}
+                                onChange={(e) => setVolume(parseFloat(e.target.value))}
+                                className="terminal-slider w-28 h-11 md:h-6 [@media(pointer:coarse)]:!h-11"
+                                style={{ '--level': `${volume * 100}%` }}
                             />
                         </div>
                     </div>
@@ -584,7 +421,7 @@ export function DataIngestion({ uiVisible = true }) {
                         className={`flex flex-col gap-1 transition-all duration-1000 ease-in-out pr-1 pb-6 overflow-y-auto custom-scrollbar flex-1 min-h-[68px] ${scrollbarVisible ? 'scrollbar-visible' : ''}`}
                         style={{ maskImage: 'linear-gradient(to bottom, black 65%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 65%, transparent 100%)' }}
                     >
-                        {PRELOADED_TRACKS.map((track, idx) => {
+                        {TRACKS.map((track, idx) => {
                             const trackName = track.title;
                             const isActive = currentTrack === idx;
 
@@ -592,7 +429,7 @@ export function DataIngestion({ uiVisible = true }) {
                                 <button
                                     type="button"
                                     key={idx}
-                                    onClick={() => selectTrack(idx)}
+                                    onClick={() => select(idx)}
                                     className={`cursor-pointer font-mono text-[12px] text-left uppercase tracking-widest px-2 py-1 min-h-[40px] md:min-h-0 transition-colors flex justify-between items-center shrink-0 ${isActive
                                         ? 'bg-breach text-[#090A0C] font-bold'
                                         : 'text-infil hover:bg-[#1a1a1a]'

@@ -15,6 +15,8 @@ export const scannerInput = {
     level: 0, // 0 idle to 1 fully engaged
 }
 
+const STOCK_THEME = { infil: '#FFB000', infilAlt: '#42ea96', breach: '#FF3333' }
+
 export const useMagiStore = create((set) => ({
     // 1. Data Streams
     audioData: new Uint8Array(128),
@@ -35,12 +37,13 @@ export const useMagiStore = create((set) => ({
     sphereActivity: 0,
     setSphereActivity: (val) => set({ sphereActivity: val }),
 
-    theme: {
-        infil: '#FFB000',
-        infilAlt: '#42ea96',
-        breach: '#FF3333'
-    },
+    theme: STOCK_THEME,
     setTheme: (newTheme) => set({ theme: newTheme }),
+
+    // The visitor's own colors, from an image or Randomize. Projects borrow the theme, then hand it back.
+    baseTheme: STOCK_THEME,
+    setBaseTheme: (newTheme) => set({ theme: newTheme, baseTheme: newTheme }),
+    resetTheme: () => set((state) => ({ theme: state.baseTheme })),
 
     // --- NEW: Global state to control the central solid geometry ---
     shapeIndex: 0,

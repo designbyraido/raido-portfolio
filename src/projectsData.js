@@ -2,11 +2,9 @@ export const PROJECTS_DATA = [
   {
     id: 'ohm',
     title: 'OHM',
-    roles: ['>Brand Design', '>Art Direction', '>Webpage & Graphics Design'],
+    roles: [">Brand Identity", ">Art Direction", ">Motion & Posters"],
     theme: { infil: '#00FFFF', infilAlt: '#0055FF', breach: '#00AAFF' }, // Neon Blue
-    description: `OHM is an electronic music and digital arts nonprofit in Albany, New York, built around club culture, new technology and community. I co-founded it and have led the brand from the first moodboards and early concepts through several rounds of refinement.
-
-The logo is a custom wordmark built around a bold, rounded "A" for Albany, with a multicolored orb sitting in its negative space. It's neo-brutalist in structure but friendly at the edges, which fits a scene that takes the music seriously and is open to everyone. // <a href="https://ohm518.com/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75 transition-opacity">OHM518.COM</a> | <a href="https://www.instagram.com/ohm_518/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75 transition-opacity">INSTAGRAM</a>`,
+    description: "OHM is an electronic music and digital arts nonprofit in Albany, New York. I co-founded it and run the brand, which covers everything from the first moodboards to the posters, videos and shirts for our events.\n\nThe logo is a custom wordmark with a big rounded \"A\" for Albany and a multicolored orb sitting in the gap under it. It's heavy and a little brutalist, but the corners are soft, because the scene takes its music seriously and is still open to everyone.\n\n<a href=\"https://ohm518.com/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"underline hover:opacity-75 transition-opacity\">OHM518.COM</a> | <a href=\"https://www.instagram.com/ohm_518/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"underline hover:opacity-75 transition-opacity\">INSTAGRAM</a>",
 
     logo: '/ohm/ohm-logo.png',
     cover: '/covers/ohm.webp',
@@ -24,38 +22,47 @@ The logo is a custom wordmark built around a bold, rounded "A" for Albany, with 
     },
 
     // Gallery entries are either a path or { src, caption }.
-    images: [
-      { src: '/ohm/venue opening promo.mp4', caption: 'The [OHM]pening: venue opening promo, Scotia & Electronic Meanderings, Troy NY, Oct 17, 2026' },
-      { src: '/ohm/venue opening flyer.webp', caption: 'The [OHM]pening flyer, Oct 17, 2026' },
-      { src: '/ohm/venue opening teaser.mp4', caption: 'The [OHM]pening, early teaser' },
-      { src: '/ohm/sobolik flyer.webp', caption: 'Sobolik (NYC) with DRC and Raido, OHM event #007 at Mt. Ida, Troy NY' },
-      { src: '/ohm/sobolik flyer green.webp', caption: 'Sobolik (NYC), alternate colorway' },
-      { src: '/ohm/sobolik animated flyer.mp4', caption: 'Sobolik (NYC), animated flyer' },
-      { src: '/ohm/drum and bass screening.webp', caption: 'Documentary screening series at Alias Coffee: Drum & Bass, Feb 18' },
-      { src: '/ohm/sisters with transistors screening.webp', caption: 'Documentary screening series at Alias Coffee: Sisters with Transistors, Mar 19, 2026' },
-      { src: '/ohm/bassweight screening.webp', caption: 'Documentary screening series at Alias Coffee: Bassweight, Apr 16, 2026' },
-      { src: '/ohm/earth to ohm flyer.webp', caption: 'Earth to OHM: community cleanup and music, Tricentennial Park, Apr 26' },
-      { src: '/ohm/earth to ohm key art.webp', caption: 'Earth to OHM, key art' },
-      '/ohm/sobolik shirt.webp',
-      '/ohm/ohm image 1.webp',
-      '/ohm/ohm image 2.webp',
-      '/ohm/ohm image 3.webp',
-      '/ohm/ohm animated.mp4',
-      '/ohm/ohm image 4.webp',
-      '/ohm/ohm animated 3.mp4',
-      '/ohm/ohm image 5.webp',
-      '/ohm/ohm image 6.webp',
-      '/ohm/ohm animated 2.mp4',
-    ]
+    hero: '/ohm/ohm image 1.webp',
+    // Grouped gallery: ratio is width / height, so each row lines up at one height.
+    sections: [
+      { title: 'Identity', items: [
+        { src: '/ohm/ohm image 2.webp', ratio: 1.777, caption: 'Glass logo, Empire State Plaza, Albany' },
+        { src: '/ohm/ohm animated 2.mp4', sound: true, ratio: 1.778, caption: 'Animated logo reel' },
+      ] },
+      { items: [
+        { src: '/ohm/ohm-logo.png', ratio: 1, caption: 'Primary logo' },
+        { src: '/ohm/ohm image 3.webp', ratio: 0.773, caption: 'Launch fundraiser flyer' },
+        { src: '/ohm/ohm animated.mp4', sound: true, ratio: 1.778, caption: 'Sound system animation' },
+      ] },
+      { title: 'The [OHM]pening', note: 'Venue opening, Troy NY, October 17, 2026', items: [
+        { src: '/ohm/venue opening flyer.webp', ratio: 0.8, caption: 'Flyer' },
+        { src: '/ohm/venue opening promo.mp4', sound: true, ratio: 0.5625, caption: 'Promo video' },
+        { src: '/ohm/venue opening teaser.mp4', sound: true, ratio: 0.5625, caption: 'Teaser video' },
+      ] },
+      { title: 'Sobolik', note: 'Event #007 at Mt. Ida, Troy NY, with DRC and Raido', items: [
+        { src: '/ohm/sobolik flyer.webp', ratio: 0.773, caption: 'Flyer' },
+        { src: '/ohm/sobolik flyer green.webp', ratio: 0.773, caption: 'Second colorway' },
+        { src: '/ohm/sobolik animated flyer.mp4', sound: true, ratio: 0.772, caption: 'Animated flyer' },
+        { src: '/ohm/sobolik shirt.webp', ratio: 1, caption: 'T-shirt' },
+      ] },
+      { title: 'Earth to OHM', note: 'Community cleanup and music, Tricentennial Park, Albany', items: [
+        { src: '/ohm/ohm animated 3.mp4', sound: true, ratio: 0.774, caption: 'Animated flyer' },
+        { src: '/ohm/ohm image 5.webp', ratio: 1, caption: 'T-shirt' },
+        { src: '/ohm/earth to ohm key art.webp', ratio: 1.5, caption: 'Key art' },
+      ] },
+      { title: 'Documentary screenings', note: 'Film nights at Alias Coffee, Albany, 2026', items: [
+        { src: '/ohm/sisters with transistors screening.webp', ratio: 0.773, caption: 'Sisters with Transistors' },
+        { src: '/ohm/drum and bass screening.webp', ratio: 0.773, caption: 'Drum & Bass: The Movement' },
+        { src: '/ohm/bassweight screening.webp', ratio: 0.773, caption: 'Bassweight' },
+      ] },
+    ],
   },
   {
     id: 'tiki',
     title: 'tiki',
-    roles: ['>Brand Design', '>Art Direction', '>Webpage & Graphics Design'],
+    roles: [">Logo & Brand Identity", ">UI Design", ">Art Direction"],
     theme: { infil: '#B026FF', infilAlt: '#5E00C9', breach: '#D042FF' }, // Purple
-    description: `I joined tiki through Nucleo, after another studio's take on the brand hadn't landed. tiki is a ticketing platform for electronic music, festivals and nightlife in Panama.
-
-I rebuilt the logo from Barlow Black into a chunkier, more playful wordmark that works in white, black, or with a gradient bar running through the letters. The palette is bright and tropical (purple, sky blue, yellow, red), set in Lulo Clean for headlines and Questrial for everything else, and I art directed the app and web screens so it all read as one brand. Two years later, the same logo system is still what tiki hands out on its official brand page. // <a href="https://tikitickets.com/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75 transition-opacity">TIKITICKETS.COM</a>`,
+    description: "tiki sells tickets for concerts, festivals and nightlife in Panama, Costa Rica and Honduras. I came in through Nucleo, after another studio's take on the brand hadn't worked out.\n\nI took Barlow Black and redrew it into something chunkier and more playful, with a gradient bar that can run through the letters. The colors are bright and tropical, with Lulo Clean for headlines and Questrial for everything else. I also art directed the app and web screens.\n\nTwo years later they're still using it, and the logos are up for download on their brand page.\n\n<a href=\"https://tikitickets.com/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"underline hover:opacity-75 transition-opacity\">TIKITICKETS.COM</a>",
     logo: '/tiki/tiki-logo.png',
     cover: '/covers/tiki.webp',
     summary: 'Brand system for a ticketing platform live in Panama, Costa Rica and Honduras.',
@@ -68,30 +75,35 @@ I rebuilt the logo from Barlow Black into a chunkier, more playful wordmark that
         "Brand system in official use on tiki's brand resources page",
       ],
     },
-    images: [
-      '/tiki/tiki image 1.webp',
-      '/tiki/tiki image 2.webp',
-      '/tiki/tiki image 3.webp',
-      '/tiki/tiki image 4.webp',
-      '/tiki/tiki image 5.webp',
-      '/tiki/tiki image 6.webp',
-      '/tiki/tiki image 7.webp',
-      '/tiki/tiki image 8.webp',
-      '/tiki/tiki image 9.webp',
-      { src: '/tiki/tiki live home.webp', caption: 'Brand in use today: tikitickets.com home page, 2026 (page design by others)' },
-      { src: '/tiki/tiki live mobile.webp', caption: 'Brand in use today: tikitickets.com on mobile, 2026 (page design by others)' },
-      { src: '/tiki/tiki live brand.webp', caption: "Brand in use today: tiki's official brand resources page, 2026 (page design by others)" },
-      { src: '/tiki/tiki live events.webp', caption: 'Brand in use today: events page, 2026 (page design and event artwork by others)' },
-    ]
+    hero: '/tiki/tiki image 1.webp',
+    heroRatio: 1.25,
+    sections: [
+      { title: "Logo and brand", items: [
+        { src: '/tiki/tiki image 2.webp', ratio: 1.778, caption: "Logo versions" },
+        { src: '/tiki/tiki image 8.webp', ratio: 1.778, caption: "Logo shading studies" },
+      ] },
+      { items: [
+        { src: '/tiki/tiki image 3.webp', ratio: 0.75, caption: "Gradient logo" },
+        { src: '/tiki/tiki image 4.webp', ratio: 1.0, caption: "Color palette" },
+        { src: '/tiki/tiki image 6.webp', ratio: 1.0, caption: "Brand artwork" },
+      ] },
+      { title: "Web design", items: [
+        { src: '/tiki/tiki image 5.webp', ratio: 1.778, caption: "Home screen" },
+        { src: '/tiki/tiki image 7.webp', ratio: 1.0, caption: "Events screen" },
+      ] },
+      { title: "In use today", note: "tikitickets.com in 2026. These pages were designed by others using the brand.", items: [
+        { src: '/tiki/tiki live home.webp', ratio: 1.6, caption: "Home page" },
+        { src: '/tiki/tiki live brand.webp', ratio: 1.6, caption: "Brand resources page" },
+        { src: '/tiki/tiki live mobile.webp', ratio: 0.462, caption: "Mobile" },
+      ] },
+    ],
   },
   {
     id: 'the-publica',
     title: 'The Publica',
-    roles: ['>Brand Design', '>Art Direction', '>Webpage & Graphics Design'],
+    roles: [">Brand Identity", ">Web Design", ">Art Direction"],
     theme: { infil: '#FF3333', infilAlt: '#AA0000', breach: '#FF0000' }, // Red
-    description: `The Publica was a news platform built around truth, wisdom and understanding, and I led its design from day one until it closed. I created the brand and designed the website, then kept art directing it the whole time it was live.
-
-The logo pairs a griffin, for strength and wisdom, with a wordmark in a modified Gloucester MT Extra Condensed, in vertical and horizontal versions with strict clear-space rules. The palette runs from a red to tan gradient, with off-white and a near-black for contrast. Headlines were set in Gloucester MT Extra Condensed, subheads in EB Garamond, and body text in Alte Haas Grotesk to keep long reads easy on the eyes.`,
+    description: "The Publica was a news site, and I led design there from day one until it closed. I created the brand, designed the website and kept art directing it the whole time it was running.\n\nThe logo pairs a griffin with the name in a modified Gloucester MT Extra Condensed, which is also the headline font. Subheads are in EB Garamond, and the body text is Alte Haas Grotesk so long articles stay easy to read. The colors run from red to tan, with off-white and near-black.",
 
     logo: '/the publica/the publica logo.png',
 
@@ -105,25 +117,31 @@ The logo pairs a griffin, for strength and wisdom, with a wordmark in a modified
       ],
     },
 
-    images: [
-      '/the publica/the publica image 1.webp',
-      '/the publica/the publica image 2.webp',
-      '/the publica/the publica image 3.webp',
-      '/the publica/the publica image 4.webp',
-      '/the publica/the publica image 5.webp',
-      '/the publica/the publica image 6.webp',
-      '/the publica/the publica image 7.webp',
-      '/the publica/the publica image 8.webp',
-    ]
+    hero: '/the publica/the publica image 1.webp',
+    heroPosition: 'bottom',
+    heroRatio: 1.25,
+    sections: [
+      { title: "Brand identity", items: [
+        { src: '/the publica/the publica image 2.webp', ratio: 1.778, caption: "Logo, vertical and horizontal" },
+        { src: '/the publica/the publica image 3.webp', ratio: 1.0, caption: "Color palette" },
+      ] },
+      { items: [
+        { src: '/the publica/the publica image 7.webp', ratio: 1.778, caption: "Headline styles" },
+        { src: '/the publica/the publica image 8.webp', ratio: 1.778, caption: "Highlights and lines" },
+      ] },
+      { title: "Website and merch", items: [
+        { src: '/the publica/the publica image 4.webp', ratio: 0.75, caption: "Home page" },
+        { src: '/the publica/the publica image 6.webp', ratio: 1.0, caption: "Section page" },
+        { src: '/the publica/the publica image 5.webp', ratio: 1.0, caption: "Shirt, hat and business card" },
+      ] },
+    ],
   },
   {
     id: 'performance-by-people',
     title: 'Performance by People',
-    roles: ['>Brand Design', '>Art Direction', '>Webpage & Graphics Design'],
+    roles: [">Logo Design", ">Brand Identity"],
     theme: { infil: '#88CCFF', infilAlt: '#0077CC', breach: '#44AAFF' }, // Light Blue
-    description: `Performance by People helps organizations succeed through their people, and I was part of it from the start. I designed the identity: a clean icon with the name in horizontal and vertical layouts, built around the company's values of trust and collaboration.
-
-The palette pairs deep tones with softer shades, so it comes across as reliable and professional. Headlines are set in Perpetua Bold, with Yu Gothic UI Light and Regular for everything else. The overall look leans on co-creation and teamwork, which is the core of what they do.`,
+    description: "Performance by People helps companies get the best out of their people. I was there from the start and designed the identity, with an icon that can sit beside the name or above it.\n\nThe colors are deep blue, burgundy and olive, with some softer shades to balance them out. Headlines are in Perpetua Bold and everything else is in Yu Gothic UI.",
 
     logo: '/pbyp/pbyp-logo.png',
     facts: {
@@ -131,29 +149,34 @@ The palette pairs deep tones with softer shades, so it comes across as reliable 
       year: '2024',
       deliverables: 'Logo system, color palette, typography, look and feel',
     },
-    images: [
-      '/pbyp/pbyp image 1.webp',
-      '/pbyp/pbyp image 2.webp',
-      '/pbyp/pbyp image 3.webp',
-      '/pbyp/pbyp image 4.webp',
-      '/pbyp/pbyp image 5.webp',
-      '/pbyp/pbyp image 6.webp',
-      '/pbyp/pbyp image 7.webp',
-      '/pbyp/pbyp image 8.webp',
-      '/pbyp/pbyp image 9.webp',
-      '/pbyp/pbyp video.mp4',
-    ]
+    hero: '/pbyp/pbyp image 1.webp',
+    heroRatio: 1.25,
+    sections: [
+      { title: "Brand identity", items: [
+        { src: '/pbyp/pbyp image 7.webp', ratio: 1.778, caption: "Logo versions" },
+        { src: '/pbyp/pbyp image 5.webp', ratio: 1.778, caption: "Typography" },
+      ] },
+      { items: [
+        { src: '/pbyp/pbyp image 3.webp', ratio: 1.778, caption: "Color palette" },
+        { src: '/pbyp/pbyp image 9.webp', ratio: 1.778, caption: "Gradients" },
+      ] },
+      { title: "In use", items: [
+        { src: '/pbyp/pbyp image 2.webp', ratio: 1.778, caption: "Welcome page" },
+        { src: '/pbyp/pbyp video.mp4', sound: true, ratio: 0.562, caption: "Video post" },
+      ] },
+      { items: [
+        { src: '/pbyp/pbyp image 4.webp', ratio: 1.0 },
+        { src: '/pbyp/pbyp image 6.webp', ratio: 1.0 },
+        { src: '/pbyp/pbyp image 8.webp', ratio: 1.0 },
+      ] },
+    ],
   },
   {
     id: 'night-owl',
     title: 'The Night Owl',
     roles: ['>Poster Design', '>Menu Design', '>Email Design'],
     theme: { infil: '#FF7A4D', infilAlt: '#F2B04A', breach: '#FF5A36' }, // Coupe orange
-    description: `The Night Owl is a bar in Saratoga Springs, NY. In 2026 I designed the poster for its summer DJ lineup and two seasons of cocktail menus.
-
-The summer menu is an 11x17 sheet on a dark background, with a drawing for each of its eleven drinks and the full bar list on the back. For fall and winter the menu shrank to a small two-sided card, with an owl sitting on the rim of a coupe inside an hourglass.
-
-The owner also runs The Grotto, a tiki lounge in the same town. I designed its January newsletter as a treasure map, with a dotted trail that leads from one event to the next.`,
+    description: "The Night Owl is a bar in Saratoga Springs, NY. In 2026 I did the poster for their summer DJ lineup and two seasons of cocktail menus.\n\nFor the summer menu I designed a drawing for each of the eleven drinks, with the full bar list on the back. The fall and winter one is a small card with an owl perched on a coupe glass.\n\nThe same owner runs The Grotto, a tiki lounge in town. I made their January newsletter into a treasure map, so you follow the trail from one event to the next.",
     cover: '/covers/night-owl.webp',
     mark: '/covers/night-owl-mark.webp', // the bar's own logo, not my work: labels the carousel and index cards only
     summary: 'Poster, cocktail menus and a newsletter for two bars in Saratoga Springs, NY.',
@@ -162,24 +185,29 @@ The owner also runs The Grotto, a tiki lounge in the same town. I designed its J
       year: '2026',
       deliverables: 'Summer lineup poster, summer and fall/winter cocktail menus, HTML email newsletter',
     },
-    images: [
-      { src: '/night-owl/winter-menu-cover.webp', caption: 'Fall and winter cocktail menu, cover' },
-      { src: '/night-owl/summer-headliners.webp', caption: 'Summer headliners poster' },
-      { src: '/night-owl/winter-menu-drinks.webp', caption: 'Fall and winter cocktail menu, drinks side' },
-      { src: '/night-owl/summer-menu-front.webp', caption: 'Summer cocktail menu, front' },
-      { src: '/night-owl/grotto-newsletter-1.webp', caption: 'The Grotto Tiki Lounge, January newsletter, header and New Year\'s Eve' },
-      { src: '/night-owl/grotto-newsletter-2.webp', caption: 'The Grotto Tiki Lounge, January newsletter, treasure map of events' },
-      { src: '/night-owl/summer-menu-back.webp', caption: 'Summer cocktail menu, bar list on the back' },
-    ]
+    hero: '/covers/night-owl.webp',
+    sections: [
+      { title: "Menus and poster", items: [
+        { src: '/night-owl/winter-menu-cover.webp', ratio: 0.714, caption: "Fall and winter menu, cover" },
+        { src: '/night-owl/winter-menu-drinks.webp', ratio: 0.714, caption: "Fall and winter menu, drinks" },
+        { src: '/night-owl/summer-menu-front.webp', ratio: 1.545, caption: "Summer menu, front" },
+      ] },
+      { items: [
+        { src: '/night-owl/summer-menu-back.webp', ratio: 1.545, caption: "Summer menu, back" },
+        { src: '/night-owl/summer-headliners.webp', ratio: 0.773, caption: "Summer headliners poster" },
+      ] },
+      { title: "The Grotto", note: "January newsletter for the tiki lounge", items: [
+        { src: '/night-owl/grotto-newsletter-1.webp', ratio: 0.379, caption: "Header and New Year's Eve" },
+        { src: '/night-owl/grotto-newsletter-2.webp', ratio: 0.405, caption: "Map of January events" },
+      ] },
+    ],
   },
   {
     id: 'nucleo',
     title: 'Nucleo',
-    roles: ['>Brand Design', '>Art Direction', '>Webpage & Graphics Design'],
+    roles: [">Brand Identity", ">Art Direction", ">Social Media"],
     theme: { infil: '#E0E0E0', infilAlt: '#777777', breach: '#FFFFFF' }, // White
-    description: `Nucleo is a design and videography studio in Panama, and I helped build its identity from the ground up. The logo is a minimal circle over the NUCLEO wordmark, with a distinctive horizontal line.
-
-The palette is mostly black and warm black-and-white tones, with accent colors pulled from each client project so the studio's own work does the talking. Everything is set in Montserrat, bold and regular. I also art directed how the brand showed up everywhere else: website imagery, email signatures, and social posts for LinkedIn and Instagram.`,
+    description: "Nucleo is a design and video studio in Panama, and I helped create its identity from scratch. The logo is a circle over the name with a line between them.\n\nThe brand is mostly black and warm white, set in Montserrat, and the accent color changes with whichever client project is on show. I also art directed the website images, the email signatures, and the posts for LinkedIn and Instagram.",
 
     logo: '/nucleo/nucleo logo.png',
     facts: {
@@ -187,26 +215,31 @@ The palette is mostly black and warm black-and-white tones, with accent colors p
       year: '2024',
       deliverables: 'Logo, color palette, typography, website imagery, social and email assets',
     },
-    images: [
-      '/nucleo/nucleo image 1.webp',
-      '/nucleo/nucleo image 2.webp',
-      '/nucleo/nucleo image 3.webp',
-      '/nucleo/nucleo image 4.webp',
-      '/nucleo/nucleo image 5.webp',
-      '/nucleo/nucleo image 6.webp',
-      '/nucleo/nucleo image 7.webp',
-      '/nucleo/nucleo image 8.webp',
-      '/nucleo/nucleo image 9.webp',
-    ]
+    hero: '/nucleo/nucleo image 2.webp',
+    heroRatio: 1.25,
+    sections: [
+      { title: "Brand identity", items: [
+        { src: '/nucleo/nucleo image 1.webp', ratio: 1.0, caption: "Logo versions" },
+        { src: '/nucleo/nucleo image 4.webp', ratio: 1.778, caption: "Color palette" },
+        { src: '/nucleo/nucleo image 3.webp', ratio: 0.587, caption: "Logo on glass" },
+      ] },
+      { items: [
+        { src: '/nucleo/nucleo image 6.webp', ratio: 1.5, caption: "Notebooks" },
+        { src: '/nucleo/nucleo image 8.webp', ratio: 1.5, caption: "Notebook, inside page" },
+      ] },
+      { title: "Social media", items: [
+        { src: '/nucleo/nucleo image 7.webp', ratio: 1.0 },
+        { src: '/nucleo/nucleo image 9.webp', ratio: 1.0 },
+        { src: '/nucleo/nucleo image 5.webp', ratio: 0.772 },
+      ] },
+    ],
   },
   {
     id: 'cafe-olympia',
     title: 'Café Olympia',
     roles: ['>Spatial Design', '>Furniture', '>Photography', '>Graphics / Music'],
     theme: { infil: '#0088FF', infilAlt: '#0033AA', breach: '#00BBFF' }, // Blue
-    description: `Café Olympia was a collaboration with Elastica on a new café. I designed the furniture, minimal benches, stools and tables with a nod to vintage Italian design in lightweight materials, and planned the layout so the inside and the outdoor seating flowed together.
-
-I also shot the menu photography, made social content, and composed the soundtracks for the promo videos, which gave the place a sound of its own.`,
+    description: "I worked on Café Olympia with Elastica when it was a brand new café. I designed the benches, stools and tables, all light, simple and inspired by vintage Italian furniture, and planned the layout so inside and outside feel like one space.\n\nI also shot the menu photos, made social media posts and wrote the music for the promo videos.",
 
     logo: '/olympia/olympia-logo.png',
     facts: {
@@ -214,36 +247,40 @@ I also shot the menu photography, made social content, and composed the soundtra
       year: '2018 to 2021',
       deliverables: 'Furniture, spatial layout, menu photography, social content, promo soundtracks',
     },
-    images: [
-      '/olympia/olympia 0.webp',
-      '/olympia/ob image 2 0.webp',
-      '/olympia/olympia 1.mp4',
-      '/olympia/olympia 13.mp4',
-      '/olympia/ob image 2 1.webp',
-      '/olympia/olympia 8.webp',
-      '/olympia/olympia 2.mp4',
-      '/olympia/ob image 2 2.webp',
-      '/olympia/olympia 9.webp',
-      '/olympia/olympia 3.mp4',
-      '/olympia/olympia 14.mp4',
-      '/olympia/olympia 10.webp',
-      '/olympia/olympia 4.mp4',
-      '/olympia/olympia 15.mp4',
-      '/olympia/olympia 11.webp',
-      '/olympia/olympia 5.mp4',
-      '/olympia/olympia 12.webp',
-      '/olympia/olympia 6.mp4',
-      '/olympia/olympia 7.mp4',
-    ]
+    hero: '/olympia/ob image 2 1.webp',
+    sections: [
+      { title: "Furniture and space", items: [
+        { src: '/olympia/olympia 11.webp', ratio: 1.778, caption: "Bench on the terrace" },
+        { src: '/olympia/olympia 9.webp', ratio: 1.778, caption: "Furniture set" },
+        { src: '/olympia/olympia 10.webp', ratio: 0.75, caption: "Furniture drawings" },
+      ] },
+      { title: "Photography", items: [
+        { src: '/olympia/ob image 2 2.webp', ratio: 1.493 },
+        { src: '/olympia/olympia 12.webp', ratio: 1.0 },
+        { src: '/olympia/olympia 0.webp', ratio: 1.5 },
+      ] },
+      { title: "Promo videos", note: "The first four have sound when you open them.", items: [
+        { src: '/olympia/olympia 13.mp4', sound: true, ratio: 1.0 },
+        { src: '/olympia/olympia 14.mp4', sound: true, ratio: 1.0 },
+        { src: '/olympia/olympia 15.mp4', sound: true, ratio: 1.0 },
+        { src: '/olympia/olympia 2.mp4', sound: true, ratio: 1.0 },
+        { src: '/olympia/olympia 4.mp4', ratio: 1.0 },
+      ] },
+      { items: [
+        { src: '/olympia/olympia 5.mp4', ratio: 1.0 },
+        { src: '/olympia/olympia 7.mp4', ratio: 1.0 },
+        { src: '/olympia/olympia 6.mp4', ratio: 1.0 },
+        { src: '/olympia/olympia 3.mp4', ratio: 1.0 },
+        { src: '/olympia/olympia 1.mp4', ratio: 1.0 },
+      ] },
+    ],
   },
   {
     id: 'marriott',
     title: 'Marriott',
     roles: ['>Signage', '>Furniture'],
     theme: { infil: '#FF4444', infilAlt: '#BB0000', breach: '#FF2222' }, // Red
-    description: `For the Marriott Vacation Club in Hermosa, Costa Rica, I designed the signage and some of the furniture. The indoor and outdoor wayfinding signs are made from sustainably sourced local wood, with white matte lettering and geometric patterns that mix hand craftsmanship with machine production, a nod to the local Pacific culture.
-
-I kept the signs simple and easy to read, marking places like the Vacation Club and the pool area. The benches and tables follow the same idea: light but sturdy, inspired by local design, and made to sit naturally in the resort.`,
+    description: "I designed the signs and some of the furniture for the Marriott Vacation Club in Hermosa, Costa Rica. The signs are local, sustainably sourced wood with white matte lettering and geometric patterns, partly machine-cut and partly worked by hand.\n\nThey cover the exterior, the hallways and the room numbers, so I kept them simple and quick to read. The benches and tables are light but sturdy, and borrow from local design.",
 
     logo: '/Marriott/marriott-logo.png',
     facts: {
@@ -251,24 +288,30 @@ I kept the signs simple and easy to read, marking places like the Vacation Club 
       year: '2020',
       deliverables: 'Interior and exterior wayfinding signage in sustainably sourced wood, benches, tables',
     },
-    images: [
-      '/Marriott/marriott image 1.webp',
-      '/Marriott/marriott image 2.webp',
-      '/Marriott/marriott image 3.webp',
-      '/Marriott/marriott image 4.webp',
-      '/Marriott/marriott image 5.webp',
-      '/Marriott/marriott image 6.webp',
-      '/Marriott/marriott image 7.webp',
-    ]
+    hero: '/Marriott/marriott image 1.webp',
+    heroRatio: 1.35,
+    heroBackground: '#faf8f4',
+    sections: [
+      { title: "Wayfinding signs", items: [
+        { src: '/Marriott/marriott image 6.webp', ratio: 1.778, caption: "Exterior signs" },
+        { src: '/Marriott/marriott image 5.webp', ratio: 1.778, caption: "Interior signs" },
+      ] },
+      { items: [
+        { src: '/Marriott/marriott image 7.webp', ratio: 1.778, caption: "Room numbers" },
+        { src: '/Marriott/marriott image 4.webp', ratio: 1.0, caption: "Sign layouts" },
+      ] },
+      { title: "Materials and furniture", items: [
+        { src: '/Marriott/marriott image 2.webp', ratio: 0.75, caption: "Wood patterns" },
+        { src: '/Marriott/marriott image 3.webp', ratio: 1.0, caption: "Front desk" },
+      ] },
+    ],
   },
   {
     id: 'kinkara',
     title: 'Kinkara',
     roles: ['>Signage', '>Furniture', '>Project Management', '>Graphics / Photography'],
     theme: { infil: '#9933FF', infilAlt: '#440099', breach: '#CC66FF' }, // Purple
-    description: `Kinkara is a landscaping project and glamping site, and I lived there for four months while working on it. That time on-site shaped everything: entrance markers, wayfinding signs and small markers for hidden spots, all in sustainably sourced wood with CNC-carved details and natural finishes.
-
-I also managed fabrication with the local woodshop, overseeing how the geometric patterns and color-coded elements were applied, and working around the pace of the site. On top of that, I made the social media graphics and shot the photography.`,
+    description: "I lived at Kinkara, a glamping site, for four months while I designed its signs. I worked on them with the local woodshop: entrance markers, trail signs, and small markers for the hidden spots, all CNC-carved from sustainably sourced wood.\n\nI also managed the fabrication, made the social media graphics and shot the photos.",
     logo: '/Kinkara/kinkara-logo.png',
     facts: {
       role: 'Signage Designer & Project Manager',
@@ -276,77 +319,87 @@ I also managed fabrication with the local woodshop, overseeing how the geometric
       deliverables: 'CNC-carved wayfinding signage, fabrication management with the woodshop, social graphics, photography',
       results: ['Four months on-site'],
     },
-    images: [
-      '/Kinkara/kinkara 1.webp',
-      '/Kinkara/kinkara 2.webp',
-      '/Kinkara/kinkara 3.webp',
-      '/Kinkara/kinkara 4.webp',
-      '/Kinkara/kinkara 5.webp',
-      '/Kinkara/kinkara 6.webp',
-      '/Kinkara/kinkara 7.webp',
-      '/Kinkara/kinkara 8.webp',
-      '/Kinkara/kinkara 9.webp',
-      '/Kinkara/kinkara 10.webp',
-      '/Kinkara/kinkara 11.webp',
-    ]
+    hero: '/Kinkara/kinkara 2.webp',
+    sections: [
+      { title: "Signage", note: "CNC-carved wood signs, made with the local woodshop", items: [
+        { src: '/Kinkara/kinkara 3.webp', ratio: 0.562, caption: "Cielo Nocturno marker" },
+        { src: '/Kinkara/kinkara 4.webp', ratio: 1.778, caption: "Signage guide, entrance markers" },
+      ] },
+      { items: [
+        { src: '/Kinkara/kinkara 6.webp', ratio: 1.778, caption: "Signage guide, main gate" },
+        { src: '/Kinkara/kinkara 11.webp', ratio: 1.493, caption: "Wood on site" },
+      ] },
+      { title: "Social media graphics", items: [
+        { src: '/Kinkara/kinkara 8.webp', ratio: 1.5 },
+        { src: '/Kinkara/kinkara 9.webp', ratio: 1.497 },
+      ] },
+      { title: "Photography", items: [
+        { src: '/Kinkara/kinkara 1.webp', ratio: 1.495 },
+        { src: '/Kinkara/kinkara 5.webp', ratio: 1.493 },
+      ] },
+      { items: [
+        { src: '/Kinkara/kinkara 10.webp', ratio: 1.493 },
+        { src: '/Kinkara/kinkara 7.webp', ratio: 0.669 },
+      ] },
+    ],
   },
   {
     id: 'other-brands',
     title: 'Misc. Work',
     roles: ['>More Branding', '>More Signage', '>More Design', '>More Photos'],
     theme: { infil: '#42ea96', infilAlt: '#008844', breach: '#00FF66' }, // Green
-    description: `A mix of branding, signage, design and photography from other projects over the years.`,
+    description: `Work from other projects over the years, including signage for Solaris in Santa Ana, Costa Rica, and social media posts for Honda Costa Rica.`,
     logo: '/other brands/ob-logo.png',
-    images: [
-      '/other brands/ob image 0.webp',
-      '/other brands/ob image 1.webp',
-      '/other brands/ob image 2.webp',
-      '/other brands/ob image 3.webp',
-      '/other brands/ob image 4.webp',
-      '/other brands/ob image 5.webp',
-      '/other brands/ob image 6.webp',
-      '/other brands/ob image 7.webp',
-      '/other brands/ob image 8.webp',
-      '/other brands/ob image 9.webp',
-      '/other brands/ob image 10.webp',
-      '/other brands/ob image 11.webp',
-      '/other brands/ob image 12.webp',
-      '/other brands/ob image 13.webp',
-      '/other brands/ob image 14.webp',
-      '/other brands/ob image 15.webp',
-      { src: '/sav/sav image 1.webp', caption: 'Sav Says, wordmark' },
-      { src: '/sav/sav image 4.webp', caption: 'Sav Says, logo' },
-      { src: '/sav/sav image 5.webp', caption: 'Sav Says, merch' },
-      { src: '/sav/sav image 8.webp', caption: 'Sav Says, pattern' },
-      '/other brands/ob image 16.webp',
-      '/other brands/ob image 17.webp',
-      '/other brands/ob image 18.webp',
-      '/other brands/ob image 19.webp',
-      '/other brands/ob image 20.webp',
-      '/other brands/ob image 21.webp',
-      '/other brands/ob image 22.webp',
-      '/other brands/ob image 23.webp',
-      '/other brands/ob image 24.webp',
-      '/other brands/ob image 25.webp',
-      '/other brands/ob image 26.webp',
-      '/other brands/ob image 27.webp',
-      '/other brands/ob image 29.webp',
-      '/other brands/ob image 30.webp',
-      '/other brands/ob image 31.webp',
-      '/other brands/ob image 33.webp',
-      '/other brands/ob image 34.webp',
-      '/other brands/ob image 35.webp',
-      '/other brands/ob image 36.webp',
-      '/other brands/ob image 37.webp',
-      '/other brands/ob image 38.webp',
-      '/other brands/ob image 40.webp',
-      '/other brands/ob image 41.webp',
-      '/other brands/ob image 42.webp',
-      '/other brands/ob image 43.webp',
-      '/other brands/ob image 44.webp',
-      '/other brands/ob image 45.webp',
-      '/other brands/ob image 46.webp',
-      '/other brands/ob image 47.webp',
-    ]
+    hero: '/other brands/ob image 13.webp',
+    sections: [
+      { title: "Signage", note: "Installed at Solaris, Santa Ana, Costa Rica", items: [
+        { src: '/other brands/ob image 14.webp', ratio: 0.669, caption: "Path sign" },
+        { src: '/other brands/ob image 17.webp', ratio: 0.667, caption: "True North sign" },
+        { src: '/other brands/ob image 47.webp', ratio: 0.75, caption: "Elevator signs" },
+      ] },
+      { title: "Posters and artwork", items: [
+        { src: '/other brands/ob image 10.webp', ratio: 1.0 },
+        { src: '/other brands/ob image 18.webp', ratio: 0.8 },
+        { src: '/other brands/ob image 12.webp', ratio: 0.8 },
+        { src: '/other brands/ob image 20.webp', ratio: 0.8 },
+      ] },
+      { items: [
+        { src: '/other brands/ob image 41.webp', ratio: 0.8 },
+        { src: '/other brands/ob image 46.webp', ratio: 1.0 },
+        { src: '/other brands/ob image 44.webp', ratio: 0.8 },
+        { src: '/other brands/ob image 8.webp', ratio: 0.562 },
+        { src: '/other brands/ob image 11.webp', ratio: 1.0 },
+      ] },
+      { title: "Branding and illustration", items: [
+        { src: '/other brands/ob image 30.webp', ratio: 1.5, caption: "Orbicor, stationery" },
+        { src: '/other brands/ob image 21.webp', ratio: 1.499, caption: "Orbicor, Unnopulse packaging" },
+        { src: '/other brands/ob image 33.webp', ratio: 1.0, caption: "Tam, logo" },
+      ] },
+      { items: [
+        { src: '/other brands/ob image 38.webp', ratio: 1.239, caption: "WOD 82, logo system" },
+        { src: '/other brands/ob image 37.webp', ratio: 1.0, caption: "Matas, wordmark" },
+        { src: '/other brands/ob image 26.webp', ratio: 1.777, caption: "Hype Esports, logo" },
+      ] },
+      { items: [
+        { src: '/other brands/ob image 29.webp', ratio: 1.778, caption: "Coin characters" },
+        { src: '/other brands/ob image 19.webp', ratio: 1.0, caption: "Piggy bank illustration" },
+      ] },
+      { title: "Social media", items: [
+        { src: '/other brands/ob image 27.webp', ratio: 1.0, caption: "Honda Costa Rica" },
+        { src: '/other brands/ob image 31.webp', ratio: 1.0, caption: "Honda Costa Rica, guess the model" },
+        { src: '/other brands/ob image 22.webp', ratio: 1.0, caption: "Yogahealer" },
+        { src: '/other brands/ob image 24.webp', ratio: 1.0, caption: "Yogahealer" },
+      ] },
+      { title: "Sav Says", items: [
+        { src: '/sav/sav image 1.webp', ratio: 1.0, caption: "Wordmark" },
+        { src: '/sav/sav image 5.webp', ratio: 1.0, caption: "Merch" },
+        { src: '/sav/sav image 8.webp', ratio: 1.778, caption: "Pattern" },
+      ] },
+      { title: "Photography", items: [
+        { src: '/other brands/ob image 4.webp', ratio: 1.495 },
+        { src: '/other brands/ob image 5.webp', ratio: 1.495 },
+        { src: '/other brands/ob image 6.webp', ratio: 1.495 },
+      ] },
+    ],
   }
 ];
