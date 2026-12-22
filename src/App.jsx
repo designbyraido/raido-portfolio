@@ -12,6 +12,11 @@ import { ProjectExpandedView } from './ProjectExpandedView'
 import { PROJECTS_DATA } from './projectsData'
 import { hasWebGL } from './webgl'
 import { TRACKS, usePlayer } from './player'
+import { BANDS, createSongHistory } from './songHistory'
+import { GROUND_GLSL } from './ground'
+import { Drive, drive } from './Drive'
+import { Glass, glassBounce, kickColor } from './Glass'
+import { Scanner, useScanner } from './Scanner'
 import { SafeCanvas, StaticBackdrop, ScannerFallback, ArchiveIndex } from './SafeCanvas'
 import { CopyEmail, LinkBlock, LinkCell, CONTACT_EMAIL, LINKEDIN_URL, RESUME_PATH } from './CopyEmail'
 
@@ -170,6 +175,9 @@ function BackgroundRadar() {
   const waveIntensities = useMemo(() => new THREE.Vector3(0, 0, 0), [])
 
 
+  const song = useMemo(() => createSongHistory(), [])
+  useEffect(() => () => song.texture.dispose(), [song])
+
   const phoneTerrain = useMemo(() => isCoarsePointer ? createTerrainStrip() : null, [])
 
   const seedX = useMemo(() => Math.random() * 1000.0, [])
@@ -204,184 +212,29 @@ function BackgroundRadar() {
         uIntroFade: { value: 0.0 },
         uActivity: { value: 0.0 },
         uWaveRadii: { value: waveRadii },
-        uWaveIntensities: { value: waveIntensities }
+        uWaveIntensities: { value: waveIntensities },
+        uSong: { value: song.texture },
+        uSongHead: { value: 0 },
+        uSongAmount: { value: 0 },
+        uHasImage: { value: 0 },
+        uSongWidth: { value: 17 },
+        uScan: { value: 0 },
+        uLayers: { value: new THREE.Vector2() }, // sweep, wave
+        uShift: { value: new THREE.Vector2() },
+        uFrac: { value: new THREE.Vector2() },
+        uLow: { value: 0 },
+        uCenter: { value: new THREE.Vector2(-6, -5) },
+        uKick: { value: 0 },
+        uLamp: { value: new THREE.Color(0.86, 0.94, 1) },
+        uHot: { value: kickColor(activeTheme) },
+        uPings: { value: Array.from({ length: 4 }, () => new THREE.Vector3(0, 0, 99)) }
       },
       vertexShader: `
-      uniform sampler2D uDisplacement;
-      uniform float uGravityRadius;
-      uniform float uAudioImpact;
-      uniform float uAudioGlow;
-      uniform float uBlurSpread;
-      uniform float uSeedX;
-      uniform float uSeedY;
-      uniform float uTime;
-      uniform float uActivity;
-      uniform vec3 uWaveRadii;
-      uniform vec3 uWaveIntensities;
-      
-      varying float vElevation;
+      ${GROUND_GLSL}
       varying vec2 vUv;
-      varying vec3 vPositionLocal;
-      varying float vCraterDip;
-      varying float vLandSignal; 
-      varying float vActivityGlow; 
-      varying float vTravelingGlow;
-      varying float vCraterAudioGlow; 
-
-      float hash(vec2 p) { p = fract(p * 0.6180339887); p *= 25.0; return fract(p.x * p.y * (p.x + p.y)); }
-      float noise(vec2 p) {
-          vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash(i + vec2(0.0,0.0)), hash(i + vec2(1.0,0.0)), u.x),
-                     mix(hash(i + vec2(0.0,1.0)), hash(i + vec2(1.0,1.0)), u.x), u.y);
-      }
-      float fbm(vec2 p) {
-          float f = 0.0; float amp = 0.5; mat2 m = mat2(0.8, 0.6, -0.6, 0.8); 
-          for(int i = 0; i < 4; i++) { f += amp * noise(p); p = m * p * 2.0; amp *= 0.5; } return f;
-      }
-
-      vec4 getBlurredTexture(sampler2D tex, vec2 uv, float spread) {
-          vec4 color = vec4(0.0); float offset = spread / 512.0; 
-          color += texture2D(tex, uv + vec2(-offset, -offset)); color += texture2D(tex, uv + vec2(0.0, -offset)); color += texture2D(tex, uv + vec2(offset, -offset));
-          color += texture2D(tex, uv + vec2(-offset, 0.0)); color += texture2D(tex, uv + vec2(0.0, 0.0)); color += texture2D(tex, uv + vec2(offset, 0.0));
-          color += texture2D(tex, uv + vec2(-offset, offset)); color += texture2D(tex, uv + vec2(0.0, offset)); color += texture2D(tex, uv + vec2(offset, offset));
-          return color / 9.0; 
-      }
-
       void main() {
           vUv = uv;
-          vPositionLocal = position; 
-          vec3 newPosition = position;
-          
-          vec2 uSeed = vec2(uSeedX, uSeedY);
-          vec2 uvScale = (vUv * 48.0) + uSeed; 
-          vec2 perfectPos = (vUv - 0.5) * 800.0;
-          
-          vec2 warp = vec2(fbm(uvScale + vec2(0.0, 0.0)), fbm(uvScale + vec2(5.2, 1.3)));
-          vec2 craterCenter = vec2(-6.0, -5.0);
-          float distFromCenter = distance(perfectPos, craterCenter);
-          
-          float staticBaseRadius = 5.25 + (uGravityRadius * 4.5);
-          float craterNoise = fbm(perfectPos * 0.35 + uSeed); 
-          float staticTerrainRadius = staticBaseRadius + (craterNoise * 6.75);
-          
-          float foregroundDampener = mix(0.15, 1.0, smoothstep(-50.0, -10.0, perfectPos.y));
-          float craterShield = smoothstep(staticTerrainRadius * 2.5, staticTerrainRadius * 0.8, distFromCenter) * 0.4;
-          float baseNoiseRaw = fbm(uvScale * 0.5 + warp * 1.2) + craterShield;
-          
-          float waterLevel = mix(0.35, 0.45, fract(sin(dot(uSeed, vec2(12.9898, 78.233))) * 43758.5453));
-          float plainsBase = smoothstep(waterLevel, waterLevel + 0.3, baseNoiseRaw);
-          
-          vec2 mountainUv = uvScale * 0.8 + vec2(-10.0, 20.0);
-          mountainUv += warp * 0.6; 
-          
-          float microNoiseRaw = noise(uvScale * 3.5 + vec2(42.0, 11.0));
-          float platNoiseRaw = noise(uvScale * 0.35 + vec2(15.0, -10.0) + warp * 0.2); 
-          float volcNoiseRaw = noise(mountainUv);
-          
-          float m1 = smoothstep(0.7, 1.0, microNoiseRaw);
-          float m2 = smoothstep(0.88, 0.93, platNoiseRaw); 
-          float m3 = smoothstep(0.975, 1.0, volcNoiseRaw);
-          
-          float combinedSignal = plainsBase + m1 + m2 + m3;
-          float geoMask = smoothstep(0.0, 0.15, combinedSignal);
-          
-          float plains = pow(plainsBase, 2.0) * 5.0;
-          float spireShield = smoothstep(120.0, 260.0, perfectPos.y); 
-
-          float microSpires = pow(m1, 2.0) * 12.0;
-          float plateauBumps = fbm(uvScale * 2.5) * 4.0; 
-          float plateaus = (m2 * 28.0 + (m2 * plateauBumps)) * spireShield; 
-          
-          float calderaChance = noise(mountainUv * 0.5 + vec2(10.0, 50.0));
-          float calderaDip = smoothstep(0.92, 1.0, volcNoiseRaw) * smoothstep(0.4, 0.6, calderaChance) * 0.85; 
-          
-          float sheerErosion = fbm(mountainUv * 2.0 + warp);
-          float carveMask = smoothstep(0.3, 0.7, sheerErosion);
-          
-          float volcShape = max(0.0, m3 - calderaDip);
-          volcShape *= mix(0.3, 1.0, carveMask);
-          
-          float facets = abs(fbm(mountainUv * 3.0)) * 0.5;
-          float ridges = pow(1.0 - abs(noise(mountainUv * 1.8)), 3.0) * 0.8;
-          
-          float volcanoes = (pow(volcShape, 1.3) + (volcShape * facets) + (volcShape * ridges)) * 65.0 * spireShield;
-          
-          float rawElevation = (plains + microSpires + plateaus + volcanoes) * geoMask * foregroundDampener; 
-          float craterSmoothing = smoothstep(staticTerrainRadius * 0.5, staticTerrainRadius * 1.8, distFromCenter);
-          float baseElevation = rawElevation * craterSmoothing;
-          
-          vec4 texColor = getBlurredTexture(uDisplacement, vUv, uBlurSpread);
-          float texH = (texColor.r + texColor.g + texColor.b) / 3.0;
-          
-          texH = pow(texH, 4.0); 
-          texH = smoothstep(0.05, 0.9, texH);
-          
-          float edgeMask = smoothstep(0.0, 0.03, vUv.x) * (1.0 - smoothstep(0.97, 1.0, vUv.x)) * smoothstep(0.0, 0.03, vUv.y) * (1.0 - smoothstep(0.97, 1.0, vUv.y));
-          float imageShield = smoothstep(staticTerrainRadius * 1.2, staticTerrainRadius * 4.0, distFromCenter);
-          
-          float imgElevation = texH * 80.0 * imageShield * edgeMask * foregroundDampener; 
-          float elevation = baseElevation + imgElevation;
-          vLandSignal = combinedSignal + (texH * imageShield * edgeMask * foregroundDampener);
-
-          float basinNoise = fbm(uvScale * 1.5) * 2.0 * geoMask; 
-          float repulsion = smoothstep(staticTerrainRadius * 0.8, staticTerrainRadius * 2.5, distFromCenter);
-          elevation = mix(basinNoise, elevation, repulsion);
-
-          float dynamicRadius = staticTerrainRadius + (uActivity * 2.5) + (uAudioImpact * 12.8);
-
-          float craterIsolationMask = 1.0 - smoothstep(dynamicRadius * 0.5, dynamicRadius * 3.5, distFromCenter);
-          float lightShockwave = 1.0 - smoothstep(0.0, dynamicRadius * 35.0, distFromCenter);
-
-          float wavePhase = distFromCenter * 0.15 - (uTime * 12.0);
-          float hoverRipple = sin(wavePhase) * 4.0 * craterIsolationMask; 
-          float softBand = pow(cos(wavePhase) * 0.5 + 0.5, 8.0);
-          float hoverGlow = softBand * lightShockwave * craterIsolationMask * 2.5;
-
-          float totalWaveHeight = 0.0;
-          float totalWaveGlow = 0.0;
-          float lightPulseWave = 0.0;
-          
-          float dists[3];
-          dists[0] = abs(distFromCenter - uWaveRadii.x);
-          dists[1] = abs(distFromCenter - uWaveRadii.y);
-          dists[2] = abs(distFromCenter - uWaveRadii.z);
-          
-          float intens[3];
-          intens[0] = uWaveIntensities.x;
-          intens[1] = uWaveIntensities.y;
-          intens[2] = uWaveIntensities.z;
-
-          for(int i=0; i<3; i++) {
-              float waveProfile = exp(-pow(dists[i] / 4.0, 2.0));
-              float lightProfile = exp(-pow(dists[i] / 1.5, 2.0));
-              totalWaveHeight += waveProfile * intens[i] * 12.0;
-              totalWaveGlow += waveProfile * intens[i] * 3.5; 
-              lightPulseWave += lightProfile * intens[i] * 1.5; 
-          }
-
-          totalWaveHeight *= craterIsolationMask;
-          totalWaveGlow *= craterIsolationMask;
-
-          float swellForegroundShield = smoothstep(-15.0, 15.0, perfectPos.y);
-          float heightSwell = exp(-pow(distFromCenter / (dynamicRadius * 2.0), 2.0)) * 5.0 * swellForegroundShield * craterIsolationMask; 
-          
-          float activeSwell = ((heightSwell + hoverRipple) * uActivity) + (totalWaveHeight * swellForegroundShield);
-          elevation += activeSwell;
-          
-          float bowlRadius = dynamicRadius * 1.05; 
-          float dip = exp(-pow(distFromCenter / bowlRadius, 16.0)) * (uAudioImpact * 4.0 + 12.0);
-          elevation -= dip;
-
-          vCraterDip = dip;
-          float centerGlow = exp(-pow(distFromCenter / (staticTerrainRadius + uAudioImpact * 1.6), 2.0)) * uAudioGlow * 4.8;
-
-          vCraterAudioGlow = (lightPulseWave + centerGlow) * craterIsolationMask * lightShockwave;
-          vActivityGlow = lightShockwave * uActivity * craterIsolationMask; 
-          vTravelingGlow = (totalWaveGlow * lightShockwave) + (hoverGlow * uActivity); 
-          
-          vElevation = elevation;
-          newPosition.z += elevation;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(newPosition, 1.0);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy - uFrac, position.z + groundAt(position.xy), 1.0);
       }
       `,
       fragmentShader: `
@@ -394,15 +247,25 @@ function BackgroundRadar() {
       uniform float uTracerAudioPump; 
       varying float vElevation;
       varying vec2 vUv;
-      varying vec3 vPositionLocal;
       varying float vCraterDip;
       varying float vLandSignal; 
       varying float vActivityGlow; 
       varying float vTravelingGlow;
       varying float vCraterAudioGlow; 
+      varying float vSongGlow;
+      varying float vSongKick;
+      uniform float uScan;
+      uniform vec2 uLayers;
+      uniform vec2 uCenter;
+      uniform float uKick;
+      uniform vec3 uLamp;
+      uniform vec3 uHot;
+      uniform vec3 uPings[4];
+      uniform vec2 uShift;
+      uniform vec2 uFrac;
 
       void main() {
-          float lineFrequency = 1.75; 
+          float lineFrequency = mix(1.75, 1.2, uScan); 
           float val = vElevation * lineFrequency; 
           float rawDf = clamp(fwidth(val), 0.0001, 10.0); 
           float df = clamp(rawDf, 0.01, 0.45); 
@@ -412,25 +275,64 @@ function BackgroundRadar() {
           greenLine = max(greenLine, cliffGlow);
           float landAlpha = smoothstep(0.0, 0.45, vLandSignal);
           float beachGlow = smoothstep(0.0, 0.18, vLandSignal) * (1.0 - smoothstep(0.18, 0.60, vLandSignal));
-          greenLine *= landAlpha; 
+          greenLine *= mix(landAlpha, smoothstep(0.004, 0.02, rawDf), uScan); 
           vec3 waterColor = uColor * 0.35; 
           vec3 brightBeachColor = uColor * 0.9; 
           vec3 baseSurface = mix(waterColor, uBgColor, landAlpha);
           baseSurface = mix(baseSurface, brightBeachColor, beachGlow);
+          // With the HUD off the ground goes black, so only the lines are left.
+          baseSurface = mix(baseSurface, uBgColor * 0.5, uScan);
+          vec2 ground = (vUv - 0.5) * 800.0 - uFrac;
           vec3 finalColor = mix(baseSurface, uColor, greenLine);
+
+          // One thin red line a bar.
+          float kickDist = abs(vSongKick - 0.4) / max(fwidth(vSongKick), 0.0005);
+          // The solid is the lamp: it lights the slopes and lines around it, flares on the kick, and the rest falls into the dark.
+          vec2 under = ground - uCenter;
+          float away = length(under);
+          float pool = exp(-away * away / 210.0);
+          float spread = exp(-away / 32.0);
+          finalColor *= mix(1.0, 0.42 + 0.58 * spread, uScan);
+          finalColor = mix(finalColor, uBreachColor * mix(0.45, 1.0, spread), (1.0 - smoothstep(0.7, 1.6, kickDist)) * step(0.05, vSongKick));
+          vec3 place = vec3(ground, vElevation);
+          vec3 slope = normalize(cross(dFdx(place), dFdy(place)));
+          slope *= sign(slope.z + 0.0001);
+          float lit = max(0.0, dot(slope, normalize(vec3(-under, 9.0 - vElevation))));
+          vec3 lamp = mix(uLamp, uHot, uKick * 0.8);
+          float flare = 0.55 + uKick * 1.1;
+          finalColor += lamp * lit * pool * flare * 0.22;
+          finalColor += lamp * greenLine * pool * flare * 0.75;
+          // Taps: the lines turn red where the ring passes.
+          if (uPings[0].z < 2.5) for (int i = 0; i < 4; i++) {
+              float age = uPings[i].z;
+              if (age < 2.5) {
+                  float band = exp(-pow((distance(ground, uPings[i].xy) - age * 18.0) / 2.4, 2.0)) * (1.0 - age / 2.5);
+                  finalColor = mix(finalColor, uBreachColor * 1.5, clamp(band * 1.6, 0.0, 1.0) * greenLine);
+                  finalColor += uBreachColor * band * 0.12;
+              }
+          }
+          // Sweep layer: a beam turns around the sphere and lights the lines it crosses.
+          if (uLayers.x > 0.0) {
+              vec2 away = ground - uCenter;
+              float turn = fract(atan(away.y * 0.6, away.x) / 6.2831853 + uTime * 0.14);
+              float beam = pow(1.0 - turn, 5.0) * uLayers.x;
+              finalColor += (uColor * 0.9 + 0.25) * beam * greenLine;
+              finalColor += uColor * beam * 0.04;
+          }
           
-          float across = vUv.x + vUv.y; 
+          vec2 worldUv = vUv + uShift / 800.0;
+          float across = worldUv.x + worldUv.y; 
           
           float numTracks = 240.0;
           float trackId = floor(across * numTracks);
           float trackCenter = fract(across * numTracks);
           
-          float trackPos = trackId / numTracks;
+          float trackPos = trackId / numTracks - (uShift.x + uShift.y) / 800.0;
           float centerBias = smoothstep(0.0, 1.0, 1.0 - abs(trackPos - 0.5) * 2.0);
           float threshold = 0.65 - (centerBias * 0.6); 
           float isActiveTrack = step(threshold, fract(sin(trackId * 12.9898) * 43758.5453));
           
-          float along = vUv.x - vUv.y;
+          float along = mod(worldUv.x - worldUv.y + 1.0, 2.0) - 1.0;
           float speed = 0.035;
           float trackPhase = fract(sin(trackId * 78.39) * 43758.5453);
           float progress1 = fract(uTime * speed + trackPhase) * 4.0 - 2.0; 
@@ -451,14 +353,18 @@ function BackgroundRadar() {
           
           float tailPulse = (3.0 + (uActivity * 6.0)) * audioBoost;
           float headPulse = (8.0 + (uActivity * 12.0)) * audioBoost; 
+          tailPulse = mix(tailPulse, 1.2, uScan);
+          headPulse = mix(headPulse, 1.8, uScan);
           
           finalColor = mix(finalColor, redTracer * tailPulse, beam * tail);
           finalColor = mix(finalColor, redTracer * headPulse, beam * head);
 
-          finalColor += uColor * (vActivityGlow * 0.10 + vTravelingGlow * 0.6);
+          finalColor += uColor * (vActivityGlow * 0.10 + vTravelingGlow * 0.6) * mix(1.0, greenLine, uScan);
+
+          finalColor += uColor * vSongGlow * (0.22 + greenLine * 1.3) * (1.0 - uScan);
 
           vec3 flashColor = uColor * 2.5; 
-          finalColor += flashColor * vCraterAudioGlow;
+          finalColor += flashColor * vCraterAudioGlow * (1.0 - uScan);
 
           finalColor *= (0.955 + 0.045 * sin(uTime * 142.5));
           
@@ -478,7 +384,7 @@ function BackgroundRadar() {
       depthWrite: true,
       depthTest: true
     };
-  }, [seedX, seedY, waveRadii, waveIntensities])
+  }, [seedX, seedY, waveRadii, waveIntensities, song])
 
   useEffect(() => {
     if (meshRef.current) {
@@ -503,6 +409,7 @@ function BackgroundRadar() {
           parseInt(activeTheme.breach.slice(5, 7), 16) / 255
         ];
         meshRef.current.material.uniforms.uBreachColor.value = breachArray;
+        meshRef.current.material.uniforms.uHot.value = kickColor(activeTheme);
       }
     }
   }, [activeTheme.infilAlt, activeTheme.breach])
@@ -549,6 +456,45 @@ function BackgroundRadar() {
     waveIntensities.y *= Math.exp(-0.15 * delta);
     waveIntensities.z *= Math.exp(-0.15 * delta);
 
+    if (!prefersReducedMotion) {
+      const scanning = useScanner.getState()
+      song.update(delta)
+      const { uniforms } = meshRef.current.material
+      uniforms.uSongHead.value = song.head
+      const { uLayers, uPings, uCenter } = uniforms
+      ;['sweep', 'wave'].forEach((name, i) => {
+        const target = scanning.on && scanning.layers[name] ? 1 : 0
+        const next = uLayers.value.getComponent(i) + (target - uLayers.value.getComponent(i)) * (1 - Math.exp(-4 * delta))
+        uLayers.value.setComponent(i, target === 0 && next < 0.01 ? 0 : next)
+      })
+      uniforms.uLow.value += ((song.now[0] + song.now[1] + song.now[2]) / 3 - uniforms.uLow.value) * (1 - Math.exp(-6 * delta))
+      // The flat-ground point drawn at a spot on the screen.
+      song.unproject = (x, y) => {
+        const { width, height } = state.size
+        const ray = (z) => meshRef.current.worldToLocal(new THREE.Vector3(x / width * 2 - 1, 1 - y / height * 2, z).unproject(state.camera))
+        const a = ray(-0.5)
+        const b = ray(0.5)
+        return a.lerp(b, a.z / (a.z - b.z))
+      }
+      if (scannerInput.sphere) {
+        const center = song.unproject(scannerInput.sphere.x, scannerInput.sphere.y + scannerInput.sphere.r * 0.7)
+        uCenter.value.set(center.x, center.y)
+      }
+      uPings.value.forEach((ping, i) => {
+        const from = song.pings[i]
+        if (from) ping.set(from.x - drive.pan.x, from.y - drive.pan.y, performance.now() / 1000 - from.t)
+      })
+      uniforms.uScan.value += ((scanning.on ? 1 : 0) - uniforms.uScan.value) * (1 - Math.exp(-3 * delta))
+      song.project = (x, y, z) => {
+        const point = meshRef.current.localToWorld(new THREE.Vector3(x, y, z)).project(state.camera)
+        return { x: (point.x + 1) / 2 * window.innerWidth, y: (1 - point.y) / 2 * window.innerHeight }
+      }
+      uniforms.uSongAmount.value = song.amount
+      uniforms.uKick.value = song.now[BANDS]
+      uniforms.uHasImage.value = displacementTexture ? 1 : 0
+      uniforms.uSongWidth.value = Math.max(8, state.viewport.width * 0.55)
+    }
+
     meshRef.current.material.uniforms.uTime.value = state.clock.elapsedTime;
     meshRef.current.material.uniforms.uAudioImpact.value = smoothedImpact.current;
     meshRef.current.material.uniforms.uAudioGlow.value = smoothedGlow.current;
@@ -587,6 +533,7 @@ function BackgroundRadar() {
       <mesh ref={meshRef} position={[0, -10, -25]} frustumCulled={false}>
         {isCoarsePointer ? <primitive object={phoneTerrain} attach="geometry" /> : <planeGeometry args={[800, 800, 512, 512]} />}
         <shaderMaterial args={[shaderArgs]} extensions={{ derivatives: true }} />
+        <Drive terrain={meshRef} uniforms={shaderArgs.uniforms} color={activeTheme.breach} />
       </mesh>
     </group>
   )
@@ -784,7 +731,7 @@ function TopologyGrid({ frameRef, centered }) {
     float.current.x += (parallaxX - float.current.x) * follow;
     float.current.y += (parallaxY + hoverY - float.current.y) * follow;
     groupRef.current.position.x = float.current.x + offset.current.x / camera.zoom;
-    groupRef.current.position.y = float.current.y - offset.current.y / camera.zoom;
+    groupRef.current.position.y = float.current.y + glassBounce.y * Math.min(1, reachable + 0.2) - offset.current.y / camera.zoom;
 
     const targetScale = 1.0 + (impactLerp.current * 0.3) + (activity * 0.1);
 
@@ -843,6 +790,7 @@ function TopologyGrid({ frameRef, centered }) {
             side={THREE.DoubleSide}
           />
         </mesh>
+        <Glass shape={shapeIndex} source={meshRef} coarse={isCoarsePointer} />
       </group>
     </group>
   )
@@ -1098,14 +1046,7 @@ function Home({ uiVisible, setUiVisible }) {
   return (
     <div className="flex-1 h-full relative z-10 pointer-events-none min-h-0">
 
-      <div className={`absolute bottom-0 right-0 z-50 transition-all duration-1000 ease-in-out ${!uiVisible && hasManuallyDisabled && !isMouseIdle ? 'delay-500 opacity-100 pointer-events-auto translate-y-0' : 'delay-0 opacity-0 invisible pointer-events-none translate-y-4'}`}>
-        <button
-          onClick={() => setUiVisible(true)}
-          className="bg-[#090A0C] min-h-[44px] md:min-h-0 px-3 py-1.5 md:px-4 md:py-2 text-infil font-mono text-[10px] lg:text-xs tracking-[0.2em] uppercase border border-infil hover:bg-infil hover:text-[#090A0C] transition-colors shadow-infil magi-glow"
-        >
-          [ ENABLE HUD ]
-        </button>
-      </div>
+      {!uiVisible && hasManuallyDisabled && <Scanner idle={isMouseIdle} onExit={() => setUiVisible(true)} />}
 
       <div ref={pageRef} onScroll={handleSidebarScroll} className={`w-full h-full flex flex-col xl:grid xl:grid-cols-12 gap-2 pointer-events-auto xl:pointer-events-none ${fullScreen ? 'overflow-visible' : 'overflow-y-auto overflow-x-hidden'} xl:overflow-visible custom-scrollbar ${sidebarScrollbarVisible ? 'scrollbar-visible' : ''}`}>
 

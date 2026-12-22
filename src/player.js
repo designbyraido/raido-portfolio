@@ -92,6 +92,8 @@ const pause = () => {
     usePlayer.setState({ playing: false })
 }
 
+export const getTrackTime = () => ({ time: audio?.main.currentTime || 0, duration: audio?.main.duration || 0 })
+
 export const usePlayer = create((set, get) => ({
     current: 0,
     playing: false,
