@@ -221,6 +221,7 @@ export const PROJECTS_DATA = [
       { title: "Brand identity", items: [
         { src: '/nucleo/nucleo image 1.webp', ratio: 1.0, caption: "Logo versions" },
         { src: '/nucleo/nucleo image 4.webp', ratio: 1.778, caption: "Color palette" },
+        { src: '/nucleo/nucleo image 2.webp', ratio: 0.587, caption: "Street sign" },
         { src: '/nucleo/nucleo image 3.webp', ratio: 0.587, caption: "Logo on glass" },
       ] },
       { items: [

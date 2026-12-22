@@ -325,12 +325,19 @@ const phoneRows = (items) => {
     return rows
 }
 
+// Untitled sections continue the one above. Phones join them so tall images can pair up across both.
+const joinSections = (sections) => sections.reduce((joined, section) => {
+    if (section.title || !joined.length) return [...joined, section]
+    const last = joined[joined.length - 1]
+    return [...joined.slice(0, -1), { ...last, items: [...last.items, ...section.items] }]
+}, [])
+
 // Narrow rows stop here instead of growing taller than the screen.
 const MAX_ROW_HEIGHT = 640
 
 const GallerySections = ({ sections, projectTitle, theme, isPhone, onOpen }) => (
     <div className="flex flex-col">
-        {sections.map((section, s) => (
+        {(isPhone ? joinSections(sections) : sections).map((section, s) => (
             <section key={s} className={section.title ? (s ? 'mt-14 md:mt-20' : '') : 'mt-4 md:mt-5'}>
                 {section.title && (
                     <header className="mb-4 md:mb-5">
@@ -342,7 +349,7 @@ const GallerySections = ({ sections, projectTitle, theme, isPhone, onOpen }) => 
                     {(isPhone ? phoneRows(section.items) : [section.items]).map((row, i) => (
                         <div key={i} className="flex gap-3 md:gap-5" style={{ maxWidth: isPhone ? undefined : row.reduce((sum, item) => sum + item.ratio, 0) * MAX_ROW_HEIGHT }}>
                             {row.map((item) => (
-                                <figure key={item.src} className="min-w-0" style={{ flex: `${item.ratio * 10} 1 0%`, maxWidth: row.length === 1 && item.ratio < 0.6 ? '60%' : undefined }}>
+                                <figure key={item.src} className="min-w-0" style={{ flex: `${item.ratio * 10} 1 0%` }}>
                                     <button
                                         type="button"
                                         onClick={() => onOpen(item.src)}
@@ -442,7 +449,7 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                             <img src={project.hero} alt="" className={`block w-full h-auto ${project.heroBackground ? 'object-contain' : 'object-cover'}`} style={{ aspectRatio: project.heroRatio, objectPosition: project.heroPosition, backgroundColor: project.heroBackground }} />
                         </button>
                         <div className={`lg:col-start-1 lg:row-start-1 ${project.facts ? 'lg:row-span-2' : ''}`}>
-                            <h1 className="text-5xl md:text-7xl font-serif lg:-mt-3" style={{ color: theme.breach }}>{project.title}</h1>
+                            <h1 className="text-[clamp(34px,11vw,48px)] md:text-7xl font-serif lg:-mt-3" style={{ color: theme.breach }}>{project.title}</h1>
                             <div className="flex flex-col md:flex-row md:flex-wrap gap-x-6 gap-y-1 font-mono text-xs md:text-[13px] tracking-wider mt-4">
                                 {project.roles.map((role) => (
                                     <span key={role} className="md:whitespace-nowrap" style={{ color: theme.infil }}>{role}</span>
@@ -467,13 +474,15 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                                 key={label}
                                 type="button"
                                 onClick={() => goToProject(index)}
-                                className={`group bg-[#090A0C] [@media(hover:hover)]:hover:!bg-[color:var(--theme-breach)] min-h-[84px] md:min-h-[112px] px-4 md:px-6 py-4 flex items-center gap-4 md:gap-6 transition-colors duration-300 ${label === 'Next' ? 'flex-row-reverse text-right' : 'text-left'}`}
+                                className={`group bg-[#090A0C] [@media(hover:hover)]:hover:!bg-[color:var(--theme-breach)] min-h-[84px] md:min-h-[112px] px-3 md:px-6 py-4 flex items-center md:gap-6 transition-colors duration-300 ${label === 'Next' ? 'flex-row-reverse text-right' : 'text-left'}`}
                                 style={{ color: theme.breach }}
                             >
-                                <span className="font-mono text-2xl font-black [@media(hover:hover)]:group-hover:text-[#090A0C]">{arrow}</span>
+                                <span className="hidden md:block font-mono text-2xl font-black [@media(hover:hover)]:group-hover:text-[#090A0C]">{arrow}</span>
                                 <span className="min-w-0 flex-1 [@media(hover:hover)]:group-hover:text-[#090A0C]">
-                                    <span className="block font-mono text-[11px] md:text-xs tracking-[0.2em] uppercase">{label}</span>
-                                    <span className="block !font-serif text-2xl md:text-3xl leading-tight mt-1">{PROJECTS_DATA[index].title}</span>
+                                    <span className={`flex items-center gap-2 font-mono text-[11px] md:text-xs tracking-[0.12em] md:tracking-[0.2em] uppercase ${label === 'Next' ? 'flex-row-reverse' : ''}`}>
+                                        <span className="md:hidden text-base font-black leading-none">{arrow}</span>{label}
+                                    </span>
+                                    <span className="block !font-serif text-[clamp(14px,4.6vw,20px)] md:text-3xl leading-tight mt-1">{PROJECTS_DATA[index].title}</span>
                                 </span>
                             </button>
                         ))}
