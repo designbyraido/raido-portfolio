@@ -155,6 +155,7 @@ The summer menu is an 11x17 sheet on a dark background, with a drawing for each 
 
 The owner also runs The Grotto, a tiki lounge in the same town. I designed its January newsletter as a treasure map, with a dotted trail that leads from one event to the next.`,
     cover: '/covers/night-owl.webp',
+    mark: '/covers/night-owl-mark.webp', // the bar's own logo, not my work: labels the carousel and index cards only
     summary: 'Poster, cocktail menus and a newsletter for two bars in Saratoga Springs, NY.',
     facts: {
       role: 'Graphic Designer',

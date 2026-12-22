@@ -67,6 +67,8 @@ export function ScannerFallback() {
   )
 }
 
+// Every card is the same size: a fixed area for the mark, then a label with room for two lines.
+// Marks are square files with the artwork centered, so they line up across cards.
 // 2D project grid: the "Index" view, and the only view when WebGL is unavailable.
 export function ArchiveIndex() {
   const setExpandedProject = useMagiStore((state) => state.setExpandedProject)
@@ -78,7 +80,7 @@ export function ArchiveIndex() {
   }
 
   return (
-    <div className={`absolute inset-0 overflow-y-auto custom-scrollbar scrollbar-visible px-4 md:px-8 pt-14 pb-8 transition-opacity duration-500 ${expandedProject !== null ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+    <div className={`absolute inset-x-0 bottom-0 top-14 lg:top-16 overflow-y-auto custom-scrollbar scrollbar-visible px-2 md:px-8 pb-8 transition-opacity duration-500 ${expandedProject !== null ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
       <style>{`
         .archive-card { border: 1px solid var(--theme-breach); background: #050505; transition: background-color 0.3s; }
         .archive-card-title { color: var(--theme-breach); }
@@ -90,19 +92,16 @@ export function ArchiveIndex() {
           2D ARCHIVE MODE // WEBGL UNAVAILABLE
         </div>
       )}
-      <ul className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+      <ul className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-fr gap-2 md:gap-4">
         {PROJECTS_DATA.map((project, index) => (
           <li key={project.id}>
             <button type="button" onClick={() => open(index)} className="archive-card w-full h-full flex flex-col text-left">
-              <div className="aspect-[4/3] flex items-center justify-center p-4">
-                {project.logo ? (
-                  <img src={project.logo} alt="" loading="lazy" className="max-w-full max-h-full object-contain" />
-                ) : project.cover ? (
-                  <img src={project.cover} alt="" loading="lazy" className="max-w-full max-h-full object-contain" />
-                ) : null}
+              <div className="w-full aspect-square md:aspect-[4/3] flex items-center justify-center p-3">
+                <img src={project.logo || project.mark} alt="" width="1800" height="1800" className="w-full h-full object-contain" />
               </div>
-              <div className="archive-card-title px-3 pb-3 font-mono text-[11px] md:text-xs tracking-[0.2em] uppercase">
-                {String(index + 1).padStart(2, '0')} // {project.title}
+              <div className="archive-card-title px-3 pb-3 font-mono text-[12px] md:text-[13px] leading-[1.35] tracking-[0.1em] uppercase">
+                <div className="opacity-70">{String(index + 1).padStart(2, '0')}</div>
+                <div className="font-bold min-h-[2.7em]">{project.title}</div>
               </div>
             </button>
           </li>

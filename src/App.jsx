@@ -1383,7 +1383,7 @@ function Archive() {
                   type="button"
                   aria-pressed={view === option}
                   onClick={() => chooseView(option)}
-                  className={`min-h-[40px] md:min-h-0 px-2 py-1 font-mono text-[11px] lg:text-xs tracking-[0.2em] uppercase border border-breach -ml-px first:ml-0 transition-colors duration-300 ${view === option ? 'bg-breach' : 'bg-[#090A0C] text-breach'}`}
+                  className={`min-h-[40px] md:min-h-0 px-2 py-1 font-mono text-[11px] lg:text-xs tracking-[0.2em] max-[359px]:tracking-normal uppercase border border-breach -ml-px first:ml-0 transition-colors duration-300 ${view === option ? 'bg-breach font-bold' : 'bg-[#090A0C] text-breach'}`}
                   style={view === option ? { color: '#090A0C' } : undefined}
                 >
                   {option}
