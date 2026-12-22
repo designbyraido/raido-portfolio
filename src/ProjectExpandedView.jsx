@@ -289,7 +289,7 @@ const ProjectFacts = ({ facts, theme, className = '' }) => {
     ].filter(([, value]) => value)
 
     return (
-        <dl className={`grid grid-cols-1 sm:grid-cols-[minmax(6.5rem,auto)_1fr] gap-x-6 gap-y-1 sm:gap-y-3 max-w-2xl border-t border-b border-[#222222] py-4 ${className}`}>
+        <dl className={`grid grid-cols-1 sm:grid-cols-[minmax(6.5rem,auto)_1fr] gap-x-6 gap-y-1 sm:gap-y-2.5 max-w-2xl ${className}`}>
             {rows.map(([label, value]) => (
                 <React.Fragment key={label}>
                     <dt className="font-mono text-[11px] md:text-xs tracking-[0.2em] uppercase pt-0.5" style={{ color: theme.infil }}>{label}</dt>
@@ -389,7 +389,7 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                             <ProjectFacts
                                 facts={project.facts}
                                 theme={theme}
-                                className={`mb-8 transition-opacity duration-700 delay-[400ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}
+                                className={`mt-2 mb-4 lg:mb-10 transition-opacity duration-700 delay-[400ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}
                             />
 
                             {/* Mobile Logo Area */}
