@@ -12,7 +12,7 @@ import { ProjectExpandedView } from './ProjectExpandedView'
 import { PROJECTS_DATA } from './projectsData'
 import { hasWebGL } from './webgl'
 import { SafeCanvas, StaticBackdrop, ScannerFallback, ArchiveIndex } from './SafeCanvas'
-import { CopyEmail, CONTACT_EMAIL, LINKEDIN_URL, RESUME_PATH } from './CopyEmail'
+import { CopyEmail, LinkBlock, LinkCell, CONTACT_EMAIL, LINKEDIN_URL, RESUME_PATH } from './CopyEmail'
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -834,11 +834,11 @@ function DataTicker() {
 
 function TerminalPanel({ title, children, flexClass = "shrink-0", footer = null }) {
   return (
-    <div className={`border border-infil flex flex-col p-1.5 md:p-2 bg-[#090A0C] w-full ${flexClass}`}>
-      <h2 className="font-mono text-[12px] md:text-[13px] font-bold tracking-widest uppercase text-infil pb-1 shrink-0">
+    <div className={`border border-infil flex flex-col p-3 bg-[#090A0C] w-full ${flexClass}`}>
+      <h2 className="font-mono text-[12px] md:text-[13px] font-bold tracking-widest uppercase text-infil leading-none pb-2.5 shrink-0">
         {title}
       </h2>
-      <div className="h-[1px] w-full bg-infil mb-1.5 shadow-infil-tight shrink-0"></div>
+      <div className="h-[1px] w-full bg-infil mb-3.5 shadow-infil-tight shrink-0"></div>
 
       <div className="font-sans text-[14px] md:text-[15px] text-[#E0E0E0] leading-relaxed flex-1 min-h-0 flex flex-col w-full">
         {children}
@@ -852,14 +852,14 @@ function TerminalPanel({ title, children, flexClass = "shrink-0", footer = null 
   );
 }
 
-function Navigation() {
+function Navigation({ bar = false }) {
   const location = useLocation();
   const isHome = location.pathname === '/';
 
-  const navClass = "flex items-center justify-center min-h-[40px] md:min-h-0 px-2 py-1 uppercase font-sans font-bold text-[11px] sm:text-xs lg:text-sm tracking-widest border transition-colors duration-100 whitespace-nowrap flex-1 bg-[#090A0C] border-infil hud-btn"
+  const navClass = `flex items-center justify-center uppercase font-sans font-bold tracking-widest transition-colors duration-100 whitespace-nowrap flex-1 bg-[#090A0C] border-infil hud-btn ${bar ? 'min-h-[44px] text-[13px]' : 'px-2 py-1 text-xs lg:text-sm border md:min-h-0'}`
 
   return (
-    <nav className="mb-1 lg:mb-2 flex flex-row gap-2 lg:gap-3 animate-crt-flicker relative z-50 w-full">
+    <nav className={`flex flex-row animate-crt-flicker relative z-50 w-full ${bar ? 'divide-x divide-infil' : 'mb-1 lg:mb-2 gap-2 lg:gap-3'}`}>
       {isHome ? (
         <NavLink to="/archive" className={navClass}>Projects<span className="hidden sm:inline"> // Archive</span></NavLink>
       ) : (
@@ -869,6 +869,13 @@ function Navigation() {
     </nav>
   )
 }
+
+const NETWORK_LINKS = [
+  ['LinkedIn', LINKEDIN_URL],
+  ['Instagram', 'https://www.instagram.com/designbyraido/'],
+  ['3D Projects', 'https://www.artstation.com/raidosounds'],
+  ['Music', 'https://raidosounds.bandcamp.com/'],
+]
 
 function ProfileLinks({ className = '' }) {
   const links = [['Resume', RESUME_PATH], ['LinkedIn', LINKEDIN_URL]]
@@ -1007,17 +1014,22 @@ function Home({ uiVisible, setUiVisible }) {
         <div ref={sidebarRef} onScroll={handleSidebarScroll} className={`flex flex-col gap-2 md:gap-3 transition-all duration-1000 ease-in-out pointer-events-auto w-full xl:h-full xl:min-h-0 xl:overflow-y-auto overflow-x-hidden custom-scrollbar pb-2 xl:pb-0 ${uiVisible ? 'translate-y-0' : 'invisible pointer-events-none translate-y-4'} ${sidebarScrollbarVisible ? 'scrollbar-visible' : ''}`}>
 
           <TerminalPanel title="OPERATIVE DATA" flexClass={`shrink-0 transition-all duration-700 ease-in-out ${uiVisible ? 'delay-0 opacity-100 translate-x-0' : 'delay-[400ms] opacity-0 translate-x-8'}`}>
-            <span className="text-[19px] md:text-[21px] font-bold leading-tight text-white">Giancarlo Renzi <span className="font-normal text-[#9a9a9a]">/ Raido</span></span>
-            <span>Brand designer and art director</span>
-            <span className="flex items-center gap-2 text-[13px] md:text-[14px]">
-              <img src="/Flag_of_Costa_Rica.svg" alt="" className="w-4 h-[10px] shrink-0" />
-              From Costa Rica, based in Albany, NY
-            </span>
-            <span className="flex items-center gap-2 text-[13px] md:text-[14px]" style={{ color: 'var(--theme-infil-alt)' }}>
-              <span className="w-2 h-2 mx-1 shrink-0 animate-pulse" style={{ backgroundColor: 'var(--theme-infil-alt)' }}></span>
+            <div className="flex flex-col gap-1.5 leading-tight">
+              <span className="text-[clamp(16px,5.5vw,22px)] font-bold leading-none text-white whitespace-nowrap">Giancarlo Renzi <span className="text-infil">/</span> Raido</span>
+              <span className="text-[clamp(13px,3.9vw,15px)] md:text-[16px]">Brand designer and art director</span>
+              <span className="flex items-center gap-2 text-[clamp(11.5px,3.4vw,13px)] md:text-[14px]">
+                <img src="/Flag_of_Costa_Rica.svg" alt="" className="w-4 h-[10px] shrink-0" />
+                From Costa Rica, based in Albany, NY
+              </span>
+            </div>
+            <span className="mt-5 flex items-center gap-2 leading-tight text-[clamp(11.5px,3.4vw,13px)] md:text-[14px]" style={{ color: 'var(--theme-infil-alt)' }}>
+              <span className="w-2 h-2 shrink-0 animate-pulse" style={{ backgroundColor: 'var(--theme-infil-alt)' }}></span>
               Open to full-time and freelance work
             </span>
-            <ProfileLinks className="flex md:hidden mt-2.5 mb-1" />
+            <LinkBlock className="md:hidden mt-3">
+              <LinkCell href={RESUME_PATH}>Resume</LinkCell>
+              <LinkCell href={LINKEDIN_URL}>LinkedIn</LinkCell>
+            </LinkBlock>
           </TerminalPanel>
 
           <TerminalPanel title="SELECTED WORK" flexClass={`shrink-0 transition-all duration-700 ease-in-out ${uiVisible ? 'delay-[40ms] opacity-100 translate-x-0' : 'delay-[350ms] opacity-0 translate-x-8'}`}>
@@ -1047,16 +1059,12 @@ function Home({ uiVisible, setUiVisible }) {
           </TerminalPanel>
 
           <TerminalPanel title="NETWORK LINKS" flexClass={`shrink-0 transition-all duration-700 ease-in-out ${uiVisible ? 'delay-150 opacity-100 translate-x-0' : 'delay-200 opacity-0 translate-x-8'}`}>
-            <div className="flex flex-row flex-wrap items-center gap-x-5 md:gap-x-3 gap-y-0 md:gap-y-2 text-[14px] md:text-[15px]">
-              <a href={LINKEDIN_URL} target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-2.5 md:py-0.5 [@media(pointer:coarse)]:py-2.5">LinkedIn</a>
-              <span className="hidden md:block w-[1px] h-3 bg-infil opacity-40 shrink-0"></span>
-              <a href="https://www.instagram.com/designbyraido/" target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-2.5 md:py-0.5 [@media(pointer:coarse)]:py-2.5">Instagram</a>
-              <span className="hidden md:block w-[1px] h-3 bg-infil opacity-40 shrink-0"></span>
-              <a href="https://www.artstation.com/raidosounds" target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-2.5 md:py-0.5 [@media(pointer:coarse)]:py-2.5">3D Projects</a>
-              <span className="hidden md:block w-[1px] h-3 bg-infil opacity-40 shrink-0"></span>
-              <a href="https://raidosounds.bandcamp.com/" target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-2.5 md:py-0.5 [@media(pointer:coarse)]:py-2.5">Music</a>
-            </div>
-            <CopyEmail className="mt-2 pt-2 border-t border-[#333]" />
+            <LinkBlock>
+              {NETWORK_LINKS.map(([label, href]) => (
+                <LinkCell key={label} href={href} className="justify-between">{label}<span aria-hidden="true">↗</span></LinkCell>
+              ))}
+              <CopyEmail className="justify-start" />
+            </LinkBlock>
           </TerminalPanel>
 
           <div className={`flex flex-col sm:flex-row gap-2 w-full shrink-0 mb-0.5 pointer-events-auto transition-all duration-700 ease-in-out ${uiVisible ? 'delay-200 opacity-100 translate-x-0' : 'delay-150 opacity-0 translate-x-8'}`}>
@@ -1480,9 +1488,17 @@ export default function App() {
 
               <div className={`transition-all duration-1000 ease-in-out pointer-events-auto shrink-0 flex flex-col gap-2 ${uiVisible ? 'opacity-100 translate-y-0' : 'opacity-0 !pointer-events-none -translate-y-4'}`}>
 
-                <div className="animate-crt-flicker bg-[#090A0C] border border-infil w-full flex justify-between shrink-0">
-                  <div className="py-2 px-3 md:py-3 md:px-4 flex flex-col justify-center gap-1 md:gap-1.5 w-max max-w-full min-w-0">
-                    <h1 className="font-orbitron font-black text-[15px] min-[400px]:text-[19px] sm:text-[29.5px] md:text-[32px] text-[#E0E0E0] leading-none m-0 tracking-[0.14em] sm:tracking-[0.18em] truncate">
+                <div className="animate-crt-flicker bg-[#090A0C] border border-infil w-full flex flex-col md:flex-row md:justify-between shrink-0">
+                  <div className="flex md:hidden items-stretch justify-between">
+                    <h1 className="flex items-center font-orbitron font-black text-[clamp(13px,calc((100vw-120px)/13.2),30px)] text-[#E0E0E0] leading-none px-3 tracking-[0.14em] whitespace-nowrap">DESIGN BY RAIDO</h1>
+                    <Link to="/" aria-label="Home" className="w-14 h-14 shrink-0 border-l border-infil flex items-center justify-center p-2.5">
+                      <RaidoLogo className="w-full h-full text-infil drop-shadow-[0_0_4px_var(--theme-infil)]" />
+                    </Link>
+                  </div>
+                  <div className="md:hidden border-t border-infil"><Navigation bar /></div>
+
+                  <div className="hidden md:flex py-3 px-4 flex-col justify-center gap-1.5 w-max max-w-full min-w-0">
+                    <h1 className="font-orbitron font-black text-[32px] text-[#E0E0E0] leading-none m-0 tracking-[0.18em] truncate">
                       DESIGN BY RAIDO
                     </h1>
                     <Navigation />
@@ -1490,7 +1506,7 @@ export default function App() {
 
                   <ProfileLinks className="hidden md:flex ml-auto mr-4 mb-4 lg:mb-5 self-end" />
 
-                  <Link to="/" aria-label="Home" className="w-14 sm:w-16 md:w-24 [@media(max-height:500px)]:w-16 shrink-0 border-l border-infil flex items-center justify-center p-2 md:p-3">
+                  <Link to="/" aria-label="Home" className="hidden md:flex w-24 [@media(max-height:500px)]:w-16 shrink-0 border-l border-infil items-center justify-center p-3">
                     <RaidoLogo className="w-full h-full text-infil drop-shadow-[0_0_4px_var(--theme-infil)]" />
                   </Link>
                 </div>

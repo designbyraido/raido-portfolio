@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { PROJECTS_DATA } from './projectsData'
 import { useMagiStore } from './store'
-import { CopyEmail, LINKEDIN_URL, RESUME_PATH } from './CopyEmail'
+import { CopyEmail, LinkBlock, LinkCell, LINKEDIN_URL, RESUME_PATH } from './CopyEmail'
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const posterFor = (src) => src.replace(/\.(mp4|webm|mov)$/i, '.poster.webp')
@@ -448,18 +448,15 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                         ))}
                     </div>
 
-                    <div className={`mt-16 pt-8 border-t border-[#222222] flex flex-col gap-4 max-w-xl transition-opacity duration-1000 delay-[600ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
+                    <div className={`mt-16 flex flex-col gap-4 max-w-xl transition-opacity duration-1000 delay-[600ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
                         <div className="font-mono text-xs md:text-sm tracking-[0.2em] uppercase" style={{ color: theme.breach }}>
                             Like this work?
                         </div>
-                        <CopyEmail className="text-[#f5f3ef]" />
-                        <div className="flex gap-2">
-                            {[['[ RESUME ]', RESUME_PATH], ['[ LINKEDIN ]', LINKEDIN_URL]].map(([label, href]) => (
-                                <a key={label} href={href} target="_blank" rel="noreferrer" className="px-3 min-h-[44px] md:min-h-[32px] flex items-center border border-infil font-mono text-[11px] tracking-widest uppercase hud-btn">
-                                    {label}
-                                </a>
-                            ))}
-                        </div>
+                        <LinkBlock>
+                            <CopyEmail />
+                            <LinkCell href={RESUME_PATH}>Resume</LinkCell>
+                            <LinkCell href={LINKEDIN_URL}>LinkedIn</LinkCell>
+                        </LinkBlock>
                     </div>
 
                 </div>
