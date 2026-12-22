@@ -97,6 +97,8 @@ export function ArchiveIndex() {
               <div className="aspect-[4/3] flex items-center justify-center p-4">
                 {project.logo ? (
                   <img src={project.logo} alt="" loading="lazy" className="max-w-full max-h-full object-contain" />
+                ) : project.cover ? (
+                  <img src={project.cover} alt="" loading="lazy" className="max-w-full max-h-full object-contain" />
                 ) : null}
               </div>
               <div className="archive-card-title px-3 pb-3 font-mono text-[11px] md:text-xs tracking-[0.2em] uppercase">

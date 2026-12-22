@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { PROJECTS_DATA } from './projectsData'
 import { useMagiStore } from './store'
-import { CopyEmail, RESUME_PATH } from './CopyEmail'
+import { CopyEmail, LINKEDIN_URL, RESUME_PATH } from './CopyEmail'
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const posterFor = (src) => src.replace(/\.(mp4|webm|mov)$/i, '.poster.webp')
@@ -58,6 +58,7 @@ const LightboxVideoPlayer = ({ src, theme, onClose }) => {
     const [isPlaying, setIsPlaying] = useState(true)
     const [progress, setProgress] = useState(0)
     const [volume, setVolume] = useState(0.5)
+    const [isMuted, setIsMuted] = useState(false)
 
     useEffect(() => {
         if (videoRef.current) {
@@ -85,6 +86,14 @@ const LightboxVideoPlayer = ({ src, theme, onClose }) => {
             videoRef.current.currentTime = 0
             setIsPlaying(false)
         }
+    }
+
+    // iOS ignores volume changes from scripts, so mute is the only sound control that works there.
+    const toggleMute = (e) => {
+        e.stopPropagation()
+        if (!videoRef.current) return
+        videoRef.current.muted = !videoRef.current.muted
+        setIsMuted(videoRef.current.muted)
     }
 
     const handleTimeUpdate = () => {
@@ -117,13 +126,14 @@ const LightboxVideoPlayer = ({ src, theme, onClose }) => {
                 src={src}
                 poster={posterFor(src)}
                 autoPlay
+                playsInline
                 className="max-w-[95vw] max-h-[85vh] object-contain shadow-2xl"
                 onTimeUpdate={handleTimeUpdate}
                 onEnded={() => setIsPlaying(false)}
                 onClick={(e) => { e.stopPropagation(); togglePlay(e); }}
             />
             <div
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl bg-[#090A0C]/95 border p-4 flex flex-col gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[90%] max-w-4xl bg-[#090A0C]/95 border p-3 md:p-4 flex flex-col gap-2 md:gap-4 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-within:!opacity-100 transition-opacity duration-300"
                 style={{ borderColor: theme.breach }}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -138,19 +148,23 @@ const LightboxVideoPlayer = ({ src, theme, onClose }) => {
                 </div>
 
                 <div className="flex justify-between items-center w-full font-mono text-xs md:text-sm">
-                    <div className="flex gap-6">
+                    <div className="flex gap-3 md:gap-6 [&>button]:min-h-[44px]">
                         <button onClick={togglePlay} className="hover:text-white tracking-widest transition-colors" style={{ color: theme.breach }}>
                             [{isPlaying ? 'PAUSE' : 'PLAY'}]
                         </button>
                         <button onClick={stopVideo} className="hover:text-white tracking-widest transition-colors" style={{ color: theme.breach }}>
                             [STOP]
                         </button>
+                        <button onClick={toggleMute} aria-pressed={isMuted} className="hover:text-white tracking-widest transition-colors" style={{ color: theme.breach }}>
+                            [{isMuted ? 'UNMUTE' : 'MUTE'}]
+                        </button>
                     </div>
 
-                    <div className="flex items-center gap-3 tracking-widest" style={{ color: theme.breach }}>
+                    <div className="hidden md:flex items-center gap-3 tracking-widest" style={{ color: theme.breach }}>
                         <span>VOL:</span>
                         <input
                             type="range"
+                            aria-label="Volume"
                             min="0" max="1" step="0.01"
                             value={volume}
                             onChange={handleVolumeChange}
@@ -171,6 +185,14 @@ const ZoomableImage = ({ src, onClose }) => {
     const isDragging = useRef(false);
     const lastPos = useRef({ x: 0, y: 0 });
     const clickStartPos = useRef({ x: 0, y: 0 });
+    const pointers = useRef(new Map());
+    const pinchDistance = useRef(null);
+    const hasPinched = useRef(false);
+
+    const spread = () => {
+        const [a, b] = [...pointers.current.values()];
+        return Math.hypot(a.x - b.x, a.y - b.y);
+    };
 
     const handleWheel = (e) => {
         e.stopPropagation();
@@ -179,6 +201,13 @@ const ZoomableImage = ({ src, onClose }) => {
 
     const handlePointerDown = (e) => {
         e.stopPropagation();
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.current.size === 2) {
+            pinchDistance.current = spread();
+            hasPinched.current = true;
+            return;
+        }
+        hasPinched.current = false;
         isDragging.current = true;
         lastPos.current = { x: e.clientX, y: e.clientY };
         clickStartPos.current = { x: e.clientX, y: e.clientY };
@@ -188,6 +217,15 @@ const ZoomableImage = ({ src, onClose }) => {
     const handlePointerMove = (e) => {
         if (!isDragging.current) return;
         e.stopPropagation();
+        if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.current.size === 2) {
+            const distance = spread();
+            const ratio = distance / pinchDistance.current;
+            pinchDistance.current = distance;
+            setScale((prev) => Math.min(Math.max(0.5, prev * ratio), 5));
+            return;
+        }
+        if (hasPinched.current) return;
         const dx = e.clientX - lastPos.current.x;
         const dy = e.clientY - lastPos.current.y;
         setPosition((prev) => ({ x: prev.x + dx, y: prev.y + dy }));
@@ -196,8 +234,11 @@ const ZoomableImage = ({ src, onClose }) => {
 
     const handlePointerUp = (e) => {
         e.stopPropagation();
+        if (!pointers.current.delete(e.pointerId)) return;
+        if (pointers.current.size > 0) return;
         isDragging.current = false;
         document.body.style.cursor = 'auto';
+        if (hasPinched.current) return;
 
         // If the mouse barely moved, register it as a click to close the lightbox
         const dx = e.clientX - clickStartPos.current.x;
@@ -221,6 +262,7 @@ const ZoomableImage = ({ src, onClose }) => {
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
             onPointerLeave={handlePointerUp}
         >
             <img
@@ -306,18 +348,6 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
         }
     }, [expandedProjectIndex, setTheme])
 
-    // Global Escape key listener to close Lightbox
-    useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (e.key === 'Escape') {
-                // If lightbox is open, close it
-                setLightboxMedia(null);
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [setLightboxMedia]);
-
     if (activeProject === null) return null
 
     const project = PROJECTS_DATA[activeProject] || PROJECTS_DATA[0]
@@ -335,13 +365,13 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                 .project-scroll { scrollbar-width: thin; scrollbar-color: ${theme.breach} transparent; }
             `}</style>
 
-            <div className="w-full h-full pointer-events-auto overflow-y-auto overflow-x-hidden project-scroll">
+            <div className="w-full flex-1 min-h-0 mt-14 lg:mt-16 pointer-events-auto overflow-y-auto overflow-x-hidden project-scroll">
 
-                <div className="w-full max-w-7xl mx-auto flex flex-col px-6 md:px-12 lg:px-16 pt-24 pb-24">
+                <div className="w-full max-w-7xl mx-auto flex flex-col px-4 md:px-12 lg:px-16 pt-4 md:pt-8 pb-24">
 
                     <div className="flex flex-col lg:flex-row justify-between items-start gap-8 lg:gap-12 w-full mb-16">
                         <div className="flex-1 flex flex-col w-full">
-                            <div className="flex flex-col md:flex-row md:items-start gap-4 md:gap-12 mb-8">
+                            <div className="flex flex-col gap-4 md:gap-5 mb-8">
                                 {/* FIX: Removed 'translate-y' logic so text fades cleanly without snapping */}
                                 <h1
                                     className={`text-5xl md:text-7xl lg:text-8xl font-serif transition-opacity duration-700 delay-[200ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}
@@ -349,9 +379,9 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                                 >
                                     {project.title}
                                 </h1>
-                                <div className={`flex flex-col gap-1 font-mono text-[11px] md:text-xs tracking-wider opacity-80 mt-2 md:mt-4 transition-opacity duration-700 delay-[300ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
+                                <div className={`flex flex-col md:flex-row md:flex-wrap gap-x-6 gap-y-1 md:gap-y-2 font-mono text-xs md:text-[13px] tracking-wider mt-2 md:mt-0 transition-opacity duration-700 delay-[300ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
                                     {project.roles.map((role, i) => (
-                                        <span key={i} style={{ color: theme.infil }}>{role}</span>
+                                        <span key={i} className="md:whitespace-nowrap" style={{ color: theme.infil }}>{role}</span>
                                     ))}
                                 </div>
                             </div>
@@ -364,8 +394,8 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
 
                             {/* Mobile Logo Area */}
                             <div className={`flex lg:hidden w-full h-48 md:h-64 justify-center items-center my-6 transition-opacity duration-1000 delay-[400ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
-                                {project.logo ? (
-                                    <MediaRenderer src={project.logo} alt={`${project.title} Logo`} isLogo={true} onClick={(src) => setLightboxMedia(src)} />
+                                {project.logo || project.cover ? (
+                                    <MediaRenderer src={project.logo || project.cover} alt={project.logo ? `${project.title} logo` : project.title} isLogo={true} onClick={(src) => setLightboxMedia(src)} />
                                 ) : (
                                     <div className="text-6xl md:text-8xl font-black tracking-tighter opacity-10 text-center">
                                         {project.title.toUpperCase()}
@@ -382,8 +412,8 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
 
                         {/* Desktop Logo Area */}
                         <div className={`hidden lg:flex flex-1 w-full max-h-[50vh] justify-center items-center p-8 transition-opacity duration-1000 delay-[600ms] ${isVisible ? 'opacity-100' : 'opacity-0'}`}>
-                            {project.logo ? (
-                                <MediaRenderer src={project.logo} alt={`${project.title} Logo`} isLogo={true} onClick={(src) => setLightboxMedia(src)} />
+                            {project.logo || project.cover ? (
+                                <MediaRenderer src={project.logo || project.cover} alt={project.logo ? `${project.title} logo` : project.title} isLogo={true} onClick={(src) => setLightboxMedia(src)} />
                             ) : (
                                 <div className="w-full h-full flex justify-center items-center">
                                     <div className="text-8xl md:text-9xl font-black tracking-tighter opacity-10 text-center">
@@ -423,9 +453,13 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                             Like this work?
                         </div>
                         <CopyEmail className="text-[#f5f3ef]" />
-                        <a href={RESUME_PATH} target="_blank" rel="noreferrer" className="self-start px-2 py-0.5 border border-infil font-mono text-[11px] tracking-widest uppercase hud-btn">
-                            [ VIEW RESUME ]
-                        </a>
+                        <div className="flex gap-2">
+                            {[['[ RESUME ]', RESUME_PATH], ['[ LINKEDIN ]', LINKEDIN_URL]].map(([label, href]) => (
+                                <a key={label} href={href} target="_blank" rel="noreferrer" className="px-3 min-h-[44px] md:min-h-[32px] flex items-center border border-infil font-mono text-[11px] tracking-widest uppercase hud-btn">
+                                    {label}
+                                </a>
+                            ))}
+                        </div>
                     </div>
 
                 </div>
@@ -441,6 +475,9 @@ export function ProjectExpandedView({ expandedProjectIndex }) {
                     ) : (
                         <ZoomableImage src={lightboxMedia} onClose={() => setLightboxMedia(null)} />
                     )}
+                    <button type="button" autoFocus onClick={() => setLightboxMedia(null)} className="absolute top-4 right-4 min-h-[44px] px-3 bg-[#090A0C] border font-mono text-xs tracking-[0.2em] hover:text-white transition-colors focus:outline-none" style={{ borderColor: theme.breach, color: theme.breach }}>
+                        [ CLOSE ]
+                    </button>
                 </div>,
                 document.body
             )}

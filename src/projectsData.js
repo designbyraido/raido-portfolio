@@ -4,15 +4,16 @@ export const PROJECTS_DATA = [
     title: 'OHM',
     roles: ['>Brand Design', '>Art Direction', '>Webpage & Graphics Design'],
     theme: { infil: '#00FFFF', infilAlt: '#0055FF', breach: '#00AAFF' }, // Neon Blue
-    description: `OHM is an electronic music and digital arts nonprofit in Albany, New York, built around club culture, new technology and community. I've been with it from the start, leading the brand from the first moodboards and early concepts through several rounds of refinement.
+    description: `OHM is an electronic music and digital arts nonprofit in Albany, New York, built around club culture, new technology and community. I co-founded it and have led the brand from the first moodboards and early concepts through several rounds of refinement.
 
 The logo is a custom wordmark built around a bold, rounded "A" for Albany, with a multicolored orb sitting in its negative space. It's neo-brutalist in structure but friendly at the edges, which fits a scene that takes the music seriously and is open to everyone. // <a href="https://ohm518.com/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75 transition-opacity">OHM518.COM</a> | <a href="https://www.instagram.com/ohm_518/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75 transition-opacity">INSTAGRAM</a>`,
 
     logo: '/ohm/ohm-logo.png',
+    cover: '/covers/ohm.webp',
     summary: "Brand identity, event campaigns and a venue launch for Albany's electronic music nonprofit.",
 
     facts: {
-      role: 'Art Director & Graphic Designer',
+      role: 'Co-founder & Art Director',
       year: '2025 to present',
       deliverables: 'Brand identity, event key art and flyers, social campaigns, motion graphics, merch, print brochure, venue spatial design',
       results: [
@@ -27,7 +28,7 @@ The logo is a custom wordmark built around a bold, rounded "A" for Albany, with 
       { src: '/ohm/venue opening promo.mp4', caption: 'The [OHM]pening: venue opening promo, Scotia & Electronic Meanderings, Troy NY, Oct 17, 2026' },
       { src: '/ohm/venue opening flyer.webp', caption: 'The [OHM]pening flyer, Oct 17, 2026' },
       { src: '/ohm/venue opening teaser.mp4', caption: 'The [OHM]pening, early teaser' },
-      { src: '/ohm/sobolik flyer.webp', caption: 'Sobolik (NYC) with Raido and Mt. Ida, OHM event #007, Troy NY' },
+      { src: '/ohm/sobolik flyer.webp', caption: 'Sobolik (NYC) with DRC and Raido, OHM event #007 at Mt. Ida, Troy NY' },
       { src: '/ohm/sobolik flyer green.webp', caption: 'Sobolik (NYC), alternate colorway' },
       { src: '/ohm/sobolik animated flyer.mp4', caption: 'Sobolik (NYC), animated flyer' },
       { src: '/ohm/drum and bass screening.webp', caption: 'Documentary screening series at Alias Coffee: Drum & Bass, Feb 18' },
@@ -56,6 +57,7 @@ The logo is a custom wordmark built around a bold, rounded "A" for Albany, with 
 
 I rebuilt the logo from Barlow Black into a chunkier, more playful wordmark that works in white, black, or with a gradient bar running through the letters. The palette is bright and tropical (purple, sky blue, yellow, red), set in Lulo Clean for headlines and Questrial for everything else, and I art directed the app and web screens so it all read as one brand. Two years later, the same logo system is still what tiki hands out on its official brand page. // <a href="https://tikitickets.com/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75 transition-opacity">TIKITICKETS.COM</a>`,
     logo: '/tiki/tiki-logo.png',
+    cover: '/covers/tiki.webp',
     summary: 'Brand system for a ticketing platform live in Panama, Costa Rica and Honduras.',
     facts: {
       role: 'Brand & UI Designer (with Nucleo)',
@@ -143,29 +145,30 @@ The palette pairs deep tones with softer shades, so it comes across as reliable 
     ]
   },
   {
-    id: 'sav-says',
-    title: 'Sav Says',
-    roles: ['>Brand Design', '>Art Direction', '>Webpage & Graphics Design'],
-    theme: { infil: '#FF1133', infilAlt: '#990000', breach: '#FF3355' }, // Red
-    description: `Sav Says is a web show by influencer and journalist Savannah Hernandez. The brief was to future-proof the brand for a planned move from politics into a broader lifestyle space. In the end the show stayed political, and the identity worked just as well for that.
+    id: 'night-owl',
+    title: 'The Night Owl',
+    roles: ['>Poster Design', '>Menu Design', '>Email Design'],
+    theme: { infil: '#FF7A4D', infilAlt: '#F2B04A', breach: '#FF5A36' }, // Coupe orange
+    description: `The Night Owl is a bar in Saratoga Springs, NY. In 2026 I designed the poster for its summer DJ lineup and two seasons of cocktail menus.
 
-The logo is a lip icon with a modified Megrath wordmark, picked for its thick, commanding weight, over a bold black, red and off-white palette. It's clean and modern, and it keeps the unapologetic edge her audience knows her for.`,
-    logo: '/sav/sav logo.png',
+The summer menu is an 11x17 sheet on a dark background, with a drawing for each of its eleven drinks and the full bar list on the back. For fall and winter the menu shrank to a small two-sided card, with an owl sitting on the rim of a coupe inside an hourglass.
+
+The owner also runs The Grotto, a tiki lounge in the same town. I designed its January newsletter as a treasure map, with a dotted trail that leads from one event to the next.`,
+    cover: '/covers/night-owl.webp',
+    summary: 'Poster, cocktail menus and a newsletter for two bars in Saratoga Springs, NY.',
     facts: {
-      role: 'Brand Designer',
-      year: '2024',
-      deliverables: 'Logo, color palette, website imagery',
+      role: 'Graphic Designer',
+      year: '2026',
+      deliverables: 'Summer lineup poster, summer and fall/winter cocktail menus, HTML email newsletter',
     },
     images: [
-      '/sav/sav image 1.webp',
-      '/sav/sav image 2.webp',
-      '/sav/sav image 3.webp',
-      '/sav/sav image 4.webp',
-      '/sav/sav image 5.webp',
-      '/sav/sav image 6.webp',
-      '/sav/sav image 7.webp',
-      '/sav/sav image 8.webp',
-      '/sav/sav image 9.webp',
+      { src: '/night-owl/winter-menu-cover.webp', caption: 'Fall and winter cocktail menu, cover' },
+      { src: '/night-owl/summer-headliners.webp', caption: 'Summer headliners poster' },
+      { src: '/night-owl/winter-menu-drinks.webp', caption: 'Fall and winter cocktail menu, drinks side' },
+      { src: '/night-owl/summer-menu-front.webp', caption: 'Summer cocktail menu, front' },
+      { src: '/night-owl/grotto-newsletter-1.webp', caption: 'The Grotto Tiki Lounge, January newsletter, header and New Year\'s Eve' },
+      { src: '/night-owl/grotto-newsletter-2.webp', caption: 'The Grotto Tiki Lounge, January newsletter, treasure map of events' },
+      { src: '/night-owl/summer-menu-back.webp', caption: 'Summer cocktail menu, bar list on the back' },
     ]
   },
   {
@@ -289,7 +292,7 @@ I also managed fabrication with the local woodshop, overseeing how the geometric
   {
     id: 'other-brands',
     title: 'Misc. Work',
-    roles: ['>More Branding', '>More Signange', '>More Design', '>More Photos'],
+    roles: ['>More Branding', '>More Signage', '>More Design', '>More Photos'],
     theme: { infil: '#42ea96', infilAlt: '#008844', breach: '#00FF66' }, // Green
     description: `A mix of branding, signage, design and photography from other projects over the years.`,
     logo: '/other brands/ob-logo.png',
@@ -310,6 +313,10 @@ I also managed fabrication with the local woodshop, overseeing how the geometric
       '/other brands/ob image 13.webp',
       '/other brands/ob image 14.webp',
       '/other brands/ob image 15.webp',
+      { src: '/sav/sav image 1.webp', caption: 'Sav Says, wordmark' },
+      { src: '/sav/sav image 4.webp', caption: 'Sav Says, logo' },
+      { src: '/sav/sav image 5.webp', caption: 'Sav Says, merch' },
+      { src: '/sav/sav image 8.webp', caption: 'Sav Says, pattern' },
       '/other brands/ob image 16.webp',
       '/other brands/ob image 17.webp',
       '/other brands/ob image 18.webp',
@@ -322,11 +329,9 @@ I also managed fabrication with the local woodshop, overseeing how the geometric
       '/other brands/ob image 25.webp',
       '/other brands/ob image 26.webp',
       '/other brands/ob image 27.webp',
-      '/other brands/ob image 28.webp',
       '/other brands/ob image 29.webp',
       '/other brands/ob image 30.webp',
       '/other brands/ob image 31.webp',
-      '/other brands/ob image 32.webp',
       '/other brands/ob image 33.webp',
       '/other brands/ob image 34.webp',
       '/other brands/ob image 35.webp',

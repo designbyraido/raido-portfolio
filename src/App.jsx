@@ -12,7 +12,7 @@ import { ProjectExpandedView } from './ProjectExpandedView'
 import { PROJECTS_DATA } from './projectsData'
 import { hasWebGL } from './webgl'
 import { SafeCanvas, StaticBackdrop, ScannerFallback, ArchiveIndex } from './SafeCanvas'
-import { CopyEmail, CONTACT_EMAIL, RESUME_PATH } from './CopyEmail'
+import { CopyEmail, CONTACT_EMAIL, LINKEDIN_URL, RESUME_PATH } from './CopyEmail'
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -854,19 +854,51 @@ function TerminalPanel({ title, children, flexClass = "shrink-0", footer = null 
 
 function Navigation() {
   const location = useLocation();
-  const isArchive = location.pathname.startsWith('/archive');
+  const isHome = location.pathname === '/';
 
-  const navClass = "text-center px-2 py-1 uppercase font-sans font-bold text-[11px] sm:text-xs lg:text-sm tracking-widest border transition-colors duration-100 whitespace-nowrap flex-1 bg-[#090A0C] border-infil hud-btn"
+  const navClass = "flex items-center justify-center min-h-[40px] md:min-h-0 px-2 py-1 uppercase font-sans font-bold text-[11px] sm:text-xs lg:text-sm tracking-widest border transition-colors duration-100 whitespace-nowrap flex-1 bg-[#090A0C] border-infil hud-btn"
 
   return (
     <nav className="mb-1 lg:mb-2 flex flex-row gap-2 lg:gap-3 animate-crt-flicker relative z-50 w-full">
-      {!isArchive ? (
+      {isHome ? (
         <NavLink to="/archive" className={navClass}>Projects<span className="hidden sm:inline"> // Archive</span></NavLink>
       ) : (
         <NavLink to="/" className={navClass}>Home<span className="hidden sm:inline"> // Telemetry</span></NavLink>
       )}
       <a href={`mailto:${CONTACT_EMAIL}`} className={navClass}>Contact<span className="hidden sm:inline"> // Quotes</span></a>
     </nav>
+  )
+}
+
+function ProfileLinks({ className = '' }) {
+  const links = [['Resume', RESUME_PATH], ['LinkedIn', LINKEDIN_URL]]
+  return (
+    <div className={`gap-2 ${className}`}>
+      {links.map(([label, href]) => (
+        <a key={label} href={href} target="_blank" rel="noreferrer" className="flex-1 md:flex-none flex items-center justify-center min-h-[44px] md:min-h-0 px-3 py-1 border border-infil bg-[#090A0C] font-mono font-bold text-xs lg:text-sm tracking-widest uppercase whitespace-nowrap transition-colors duration-100 hud-btn">
+          {label}
+        </a>
+      ))}
+    </div>
+  )
+}
+
+function NotFound() {
+  useEffect(() => {
+    document.title = 'Page not found | Giancarlo Renzi'
+    return () => { document.title = DEFAULT_TITLE }
+  }, [])
+
+  return (
+    <section className="flex-1 flex flex-col items-center justify-center gap-5 px-6 text-center bg-[#090A0C]/90 border border-breach shadow-breach pointer-events-auto">
+      <h2 className="font-orbitron font-black text-3xl md:text-5xl tracking-[0.14em] text-breach">NO SIGNAL</h2>
+      <p className="font-body text-[15px] md:text-base text-[#E0E0E0] max-w-sm">There's nothing at this address. The projects are all still here, though.</p>
+      <div className="flex flex-wrap justify-center gap-2">
+        {[['[ PROJECTS ]', '/archive'], ['[ HOME ]', '/']].map(([label, to]) => (
+          <Link key={to} to={to} className="flex items-center min-h-[44px] px-4 border border-infil font-mono font-bold text-xs tracking-widest hud-btn">{label}</Link>
+        ))}
+      </div>
+    </section>
   )
 }
 
@@ -887,6 +919,9 @@ function Home({ uiVisible, setUiVisible }) {
 
   const [sidebarScrollbarVisible, setSidebarScrollbarVisible] = useState(true);
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [canScroll, setCanScroll] = useState(false);
+  const pageRef = useRef(null);
+  const sidebarRef = useRef(null);
   const sidebarScrollTimeoutRef = useRef(null);
 
   const handleSidebarScroll = (e) => {
@@ -912,6 +947,18 @@ function Home({ uiVisible, setUiVisible }) {
     };
   }, []);
 
+  // Below xl the whole page scrolls; from xl up only the sidebar does.
+  useEffect(() => {
+    const measure = () => setCanScroll([pageRef.current, sidebarRef.current].some((el) => el && el.scrollHeight - el.clientHeight > 40));
+    const observer = new ResizeObserver(measure);
+    [pageRef.current, sidebarRef.current, ...sidebarRef.current.children].forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!uiVisible) pageRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [uiVisible]);
+
   useEffect(() => {
     let timeoutId;
     const handleActivity = () => {
@@ -933,18 +980,20 @@ function Home({ uiVisible, setUiVisible }) {
   }, []);
 
   return (
-    <div className="flex flex-col xl:grid xl:grid-cols-12 flex-1 h-full gap-2 relative z-10 pointer-events-none min-h-0">
+    <div className="flex-1 h-full relative z-10 pointer-events-none min-h-0">
 
-      <div className={`absolute bottom-0 right-0 z-50 transition-all duration-1000 ease-in-out ${!uiVisible && hasManuallyDisabled && !isMouseIdle ? 'delay-500 opacity-100 pointer-events-auto translate-y-0' : 'delay-0 opacity-0 pointer-events-none translate-y-4'}`}>
+      <div className={`absolute bottom-0 right-0 z-50 transition-all duration-1000 ease-in-out ${!uiVisible && hasManuallyDisabled && !isMouseIdle ? 'delay-500 opacity-100 pointer-events-auto translate-y-0' : 'delay-0 opacity-0 invisible pointer-events-none translate-y-4'}`}>
         <button
           onClick={() => setUiVisible(true)}
-          className="bg-[#090A0C] px-3 py-1.5 md:px-4 md:py-2 text-infil font-mono text-[10px] lg:text-xs tracking-[0.2em] uppercase border border-infil hover:bg-infil hover:text-[#090A0C] transition-colors shadow-infil magi-glow"
+          className="bg-[#090A0C] min-h-[44px] md:min-h-0 px-3 py-1.5 md:px-4 md:py-2 text-infil font-mono text-[10px] lg:text-xs tracking-[0.2em] uppercase border border-infil hover:bg-infil hover:text-[#090A0C] transition-colors shadow-infil magi-glow"
         >
           [ ENABLE HUD ]
         </button>
       </div>
 
-      <section className={`transition-all duration-1000 ease-in-out h-[40vh] md:h-[50vh] xl:h-full xl:col-span-8 flex flex-col pointer-events-none relative shrink-0 min-h-0`}>
+      <div ref={pageRef} onScroll={handleSidebarScroll} className={`w-full h-full flex flex-col xl:grid xl:grid-cols-12 gap-2 pointer-events-auto xl:pointer-events-none overflow-y-auto overflow-x-hidden xl:overflow-visible custom-scrollbar ${sidebarScrollbarVisible ? 'scrollbar-visible' : ''}`}>
+
+      <section className={`transition-all duration-1000 ease-in-out h-[36vh] min-h-[180px] md:h-[42vh] xl:h-full xl:col-span-8 flex flex-col pointer-events-none relative shrink-0 min-h-0`}>
         <div className={`xl:absolute xl:inset-0 flex-1 w-full h-full relative min-h-0 min-w-0 pointer-events-auto transition-colors duration-1000 ease-in-out border ${uiVisible ? 'border-infil' : 'border-transparent'}`}>
           <div className="absolute inset-0">
             <SafeCanvas fallback={<ScannerFallback />}><ambientLight intensity={1.0} /><OrthographicCamera makeDefault position={[0, 0, 5]} zoom={80} /><TopologyGrid /></SafeCanvas>
@@ -953,24 +1002,30 @@ function Home({ uiVisible, setUiVisible }) {
         </div>
       </section>
 
-      <section id="telemetry-sidebar" className="w-full xl:col-span-4 flex flex-col flex-1 xl:h-full min-h-0 relative pointer-events-none">
+      <section id="telemetry-sidebar" className="w-full xl:col-span-4 flex flex-col shrink-0 xl:shrink xl:h-full xl:min-h-0 relative pointer-events-none">
 
-        <div onScroll={handleSidebarScroll} className={`flex flex-col gap-2 md:gap-3 xl:justify-between transition-all duration-1000 ease-in-out pointer-events-auto w-full h-full min-h-0 overflow-y-auto overflow-x-hidden custom-scrollbar pb-2 xl:pb-0 ${uiVisible ? 'translate-y-0' : 'pointer-events-none translate-y-4'} ${sidebarScrollbarVisible ? 'scrollbar-visible' : ''}`}>
+        <div ref={sidebarRef} onScroll={handleSidebarScroll} className={`flex flex-col gap-2 md:gap-3 transition-all duration-1000 ease-in-out pointer-events-auto w-full xl:h-full xl:min-h-0 xl:overflow-y-auto overflow-x-hidden custom-scrollbar pb-2 xl:pb-0 ${uiVisible ? 'translate-y-0' : 'invisible pointer-events-none translate-y-4'} ${sidebarScrollbarVisible ? 'scrollbar-visible' : ''}`}>
 
           <TerminalPanel title="OPERATIVE DATA" flexClass={`shrink-0 transition-all duration-700 ease-in-out ${uiVisible ? 'delay-0 opacity-100 translate-x-0' : 'delay-[400ms] opacity-0 translate-x-8'}`}>
-            <span>Giancarlo Renzi // Alias: Raido.<br />Multidisciplinary Designer.</span>
-            <span className="flex items-center gap-2 mt-0.5">
-              <img src="/Flag_of_Costa_Rica.svg" alt="Costa Rican flag" className="w-4 h-[10px] shrink-0" />
-              Costa Rica // Based in Albany, NY
+            <span className="text-[19px] md:text-[21px] font-bold leading-tight text-white">Giancarlo Renzi <span className="font-normal text-[#9a9a9a]">/ Raido</span></span>
+            <span>Brand designer and art director</span>
+            <span className="flex items-center gap-2 text-[13px] md:text-[14px]">
+              <img src="/Flag_of_Costa_Rica.svg" alt="" className="w-4 h-[10px] shrink-0" />
+              From Costa Rica, based in Albany, NY
             </span>
+            <span className="flex items-center gap-2 text-[13px] md:text-[14px]" style={{ color: 'var(--theme-infil-alt)' }}>
+              <span className="w-2 h-2 mx-1 shrink-0 animate-pulse" style={{ backgroundColor: 'var(--theme-infil-alt)' }}></span>
+              Open to full-time and freelance work
+            </span>
+            <ProfileLinks className="flex md:hidden mt-2.5 mb-1" />
           </TerminalPanel>
 
           <TerminalPanel title="SELECTED WORK" flexClass={`shrink-0 transition-all duration-700 ease-in-out ${uiVisible ? 'delay-[40ms] opacity-100 translate-x-0' : 'delay-[350ms] opacity-0 translate-x-8'}`}>
             <div className="grid grid-cols-2 gap-2 pb-1">
               {SELECTED_WORK.map((project) => (
-                <Link key={project.id} to={`/archive/${project.id}`} className="group flex flex-col border border-[#333] hover:border-infil bg-[#050505] transition-colors duration-200">
-                  <div className="h-24 md:h-28 flex items-center justify-center p-3 border-b border-[#222]">
-                    <img src={project.logo} alt="" loading="lazy" className="max-w-full max-h-full object-contain opacity-85 group-hover:opacity-100 transition-opacity" />
+                <Link key={project.id} to={`/archive/${project.id}`} state={{ fromHome: true }} className="group flex flex-col border border-[#333] hover:border-infil bg-[#050505] transition-colors duration-200">
+                  <div className="aspect-[16/10] overflow-hidden border-b border-[#222]">
+                    <img src={project.cover} alt="" width="800" height="500" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
                   </div>
                   <div className="flex flex-col gap-1.5 p-2.5 flex-1">
                     <span className="font-mono text-[12px] font-bold tracking-widest uppercase text-infil">{project.title}</span>
@@ -987,17 +1042,19 @@ function Home({ uiVisible, setUiVisible }) {
             <div className="flex flex-col gap-3 tracking-normal font-body">
               <p>I'm a multidisciplinary designer with 10 years of experience, trained as an industrial designer: a Bachelor's in Industrial Design from Universidad Veritas in Costa Rica and a Master's in Product Design and Development from ELISAVA in Barcelona.</p>
               <p>Branding is where I spend most of my time, but the work usually spills into other things: 3D and product visualization, motion design, signage and interiors, video editing, and the music and sound design I make as Raido.</p>
-              <p>I've worked with boutique studios and clients in Costa Rica, Mexico, Panama and the US. I've been freelancing full-time since 2024, and I'm the art director for OHM, Albany's electronic music and digital arts nonprofit. Originally from Costa Rica, now based in Albany, New York.</p>
+              <p>I've worked with boutique studios and clients in Costa Rica, Mexico, Panama and the US. I've been freelancing full-time since 2024, and I'm the co-founder and art director of OHM, Albany's electronic music and digital arts nonprofit. Originally from Costa Rica, now based in Albany, New York.</p>
             </div>
           </TerminalPanel>
 
           <TerminalPanel title="NETWORK LINKS" flexClass={`shrink-0 transition-all duration-700 ease-in-out ${uiVisible ? 'delay-150 opacity-100 translate-x-0' : 'delay-200 opacity-0 translate-x-8'}`}>
-            <div className="flex flex-row flex-wrap items-center gap-x-3 gap-y-2 text-[14px] md:text-[15px]">
-              <a href="https://www.instagram.com/designbyraido/" target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-0.5">Instagram</a>
-              <span className="w-[1px] h-3 bg-infil opacity-40 shrink-0"></span>
-              <a href="https://www.artstation.com/raidosounds" target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-0.5">3D Projects</a>
-              <span className="w-[1px] h-3 bg-infil opacity-40 shrink-0"></span>
-              <a href="https://raidosounds.bandcamp.com/" target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-0.5">Music</a>
+            <div className="flex flex-row flex-wrap items-center gap-x-5 md:gap-x-3 gap-y-0 md:gap-y-2 text-[14px] md:text-[15px]">
+              <a href={LINKEDIN_URL} target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-2.5 md:py-0.5 [@media(pointer:coarse)]:py-2.5">LinkedIn</a>
+              <span className="hidden md:block w-[1px] h-3 bg-infil opacity-40 shrink-0"></span>
+              <a href="https://www.instagram.com/designbyraido/" target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-2.5 md:py-0.5 [@media(pointer:coarse)]:py-2.5">Instagram</a>
+              <span className="hidden md:block w-[1px] h-3 bg-infil opacity-40 shrink-0"></span>
+              <a href="https://www.artstation.com/raidosounds" target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-2.5 md:py-0.5 [@media(pointer:coarse)]:py-2.5">3D Projects</a>
+              <span className="hidden md:block w-[1px] h-3 bg-infil opacity-40 shrink-0"></span>
+              <a href="https://raidosounds.bandcamp.com/" target="_blank" rel="noreferrer" className="hover:text-[#090A0C] hover:bg-infil transition-colors py-2.5 md:py-0.5 [@media(pointer:coarse)]:py-2.5">Music</a>
             </div>
             <CopyEmail className="mt-2 pt-2 border-t border-[#333]" />
           </TerminalPanel>
@@ -1014,7 +1071,7 @@ function Home({ uiVisible, setUiVisible }) {
             <Link to="/archive" className="flex-1 group block focus:outline-none w-full">
               <div className="bg-breach p-[1px] transition-transform duration-100 group-hover:scale-[0.99] h-full" style={{ clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)' }}>
                 <div className="bg-[#090A0C] py-2.5 md:py-3 px-2 flex items-center justify-center hover:bg-breach transition-colors duration-100 h-full" style={{ clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)' }}>
-                  <span className="font-mono text-xs md:text-[14px] text-breach hover:text-[#090A0C] font-bold tracking-widest uppercase truncate whitespace-nowrap">[ PROJECTS ]</span>
+                  <span className="font-mono text-xs md:text-[14px] text-breach hover:!text-[#090A0C] font-bold tracking-widest uppercase truncate whitespace-nowrap">[ PROJECTS ]</span>
                 </div>
               </div>
             </Link>
@@ -1031,21 +1088,22 @@ function Home({ uiVisible, setUiVisible }) {
 
           <button
             onClick={() => { setUiVisible(false); setHasManuallyDisabled(true); }}
-            className={`w-full shrink-0 border border-infil p-1.5 md:p-2 text-xs font-mono tracking-widest transition-all duration-700 ease-in-out bg-[#090A0C] focus:outline-none hud-btn ${uiVisible ? 'delay-[400ms] opacity-100 translate-x-0' : 'delay-0 opacity-0 translate-x-8'}`}
+            className={`w-full shrink-0 min-h-[44px] md:min-h-0 border border-infil p-1.5 md:p-2 text-xs font-mono tracking-widest transition-all duration-700 ease-in-out bg-[#090A0C] focus:outline-none hud-btn ${uiVisible ? 'delay-[400ms] opacity-100 translate-x-0' : 'delay-0 opacity-0 translate-x-8'}`}
           >
             [ DISABLE HUD OVERLAY ]
           </button>
 
         </div>
 
-        {/* MOBILE SCROLL INDICATOR */}
-        <div className={`xl:hidden absolute bottom-0 left-0 w-full h-24 bg-gradient-to-t from-[#090A0C] via-[#090A0C]/90 to-transparent pointer-events-none flex items-end justify-center pb-3 transition-all duration-700 ease-in-out ${hasScrolled ? 'opacity-0 translate-y-2' : 'opacity-100 translate-y-0'} ${uiVisible ? '' : 'opacity-0'}`}>
-          <div className="text-infil font-mono text-[10px] tracking-[0.2em] uppercase animate-pulse opacity-80">
-            [ SCROLL DOWN \/ ]
-          </div>
-        </div>
-
       </section>
+
+      </div>
+
+      <div className={`absolute bottom-0 right-0 w-full xl:w-[calc((100%-5.5rem)/3+1.5rem)] h-14 bg-gradient-to-t from-[#090A0C] via-[#090A0C]/80 to-transparent pointer-events-none flex items-end justify-center pb-2 transition-all duration-700 ease-in-out ${uiVisible && canScroll && !hasScrolled ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`}>
+        <div className="text-infil font-mono text-[11px] tracking-[0.2em] uppercase animate-pulse">
+          [ SCROLL \/ ]
+        </div>
+      </div>
 
     </div>
   )
@@ -1061,7 +1119,7 @@ function ArchiveHUD() {
   const center = 48;
 
   return (
-    <div className={`absolute top-10 md:top-8 left-1/2 -translate-x-1/2 z-40 pointer-events-none transition-opacity duration-700 ease-in-out scale-[0.65] md:scale-100 origin-top ${expandedProject !== null ? 'opacity-0' : 'opacity-100'}`}>
+    <div className={`absolute top-10 md:top-8 left-1/2 -translate-x-1/2 z-40 pointer-events-none transition-opacity duration-700 ease-in-out scale-[0.65] md:scale-100 origin-top [@media(max-height:500px)]:hidden ${expandedProject !== null ? 'opacity-0' : 'opacity-100'}`}>
       <svg width="96" height="96" viewBox="0 0 96 96" className="overflow-visible">
         {/* Central solid circle */}
         <circle cx={center} cy={center} r={18} fill={theme.breach} />
@@ -1094,6 +1152,9 @@ function ArchiveHUD() {
 const DEFAULT_TITLE = 'Giancarlo Renzi | Visual Designer & Art Director'
 const ARCHIVE_VIEW_KEY = 'archiveView'
 
+// Projects that no longer have their own page, so old links still land on the work.
+const MOVED_PROJECTS = { 'sav-says': 'other-brands' }
+
 const readArchiveView = () => {
   try {
     return localStorage.getItem(ARCHIVE_VIEW_KEY) === 'index' ? 'index' : 'carousel'
@@ -1107,7 +1168,11 @@ function Archive() {
   const setExpandedProject = useMagiStore((state) => state.setExpandedProject)
   const navigate = useNavigate()
   const { projectId } = useParams()
+  const location = useLocation()
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768)
+  const [isShort, setIsShort] = useState(window.innerHeight < 500)
+  // A sideways phone gets a tight lens, or the centered card is a few pixels tall.
+  const cameraFov = isShort ? 30 : isMobile ? 42 : 60
   const [view, setView] = useState(readArchiveView)
   const showIndex = !hasWebGL || view === 'index'
 
@@ -1124,7 +1189,8 @@ function Archive() {
   useEffect(() => {
     const index = projectId ? PROJECTS_DATA.findIndex((p) => p.id === projectId) : -1
     if (projectId && index === -1) {
-      navigate('/archive', { replace: true })
+      const moved = MOVED_PROJECTS[projectId]
+      navigate(moved ? `/archive/${moved}` : '/archive', { replace: true })
       return
     }
     const target = index === -1 ? null : index
@@ -1150,7 +1216,10 @@ function Archive() {
   }, [expandedProject])
 
   useEffect(() => {
-    const handleResize = () => setIsMobile(window.innerWidth < 768)
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768)
+      setIsShort(window.innerHeight < 500)
+    }
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
   }, [])
@@ -1159,12 +1228,21 @@ function Archive() {
     const state = useMagiStore.getState()
     if (state.lightboxMedia !== null) {
       state.setLightboxMedia(null)
-    } else if (expandedProject !== null) {
+    } else if (expandedProject !== null && !location.state?.fromHome) {
       setExpandedProject(null)
     } else {
       navigate('/')
     }
   }
+
+  // Escape backs out one level at a time: viewer, then project.
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && (expandedProject !== null || useMagiStore.getState().lightboxMedia !== null)) handleReturn()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  })
 
   // FIX: Robust cleanup that kills the weird shadow-border glitch
   // If you navigate away while a project is open, forcefully reset the state and theme globally.
@@ -1196,7 +1274,7 @@ function Archive() {
         {showIndex ? (
           <ArchiveIndex />
         ) : (
-          <SafeCanvas camera={{ position: [0, 0, 5], fov: isMobile ? 42 : 60 }} fallback={<ArchiveIndex />}>
+          <SafeCanvas key={cameraFov} camera={{ position: [0, 0, 5], fov: cameraFov }} fallback={<ArchiveIndex />}>
             <ambientLight intensity={1.0} />
             <Suspense fallback={null}>
               <ArchiveCylinder />
@@ -1211,14 +1289,14 @@ function Archive() {
             [ ARCHIVE ACCESS ]
           </div>
           {hasWebGL && (
-            <div role="group" aria-label="Archive view" className={`flex transition-opacity duration-500 ${expandedProject !== null ? 'opacity-0' : 'opacity-100 pointer-events-auto'}`}>
+            <div role="group" aria-label="Archive view" className={`flex transition-opacity duration-500 ${expandedProject !== null ? 'opacity-0 invisible' : 'opacity-100 pointer-events-auto'}`}>
               {['carousel', 'index'].map((option) => (
                 <button
                   key={option}
                   type="button"
                   aria-pressed={view === option}
                   onClick={() => chooseView(option)}
-                  className={`px-2 py-1 font-mono text-[11px] lg:text-xs tracking-[0.2em] uppercase border border-breach -ml-px first:ml-0 transition-colors duration-300 ${view === option ? 'bg-breach' : 'bg-[#090A0C] text-breach'}`}
+                  className={`min-h-[40px] md:min-h-0 px-2 py-1 font-mono text-[11px] lg:text-xs tracking-[0.2em] uppercase border border-breach -ml-px first:ml-0 transition-colors duration-300 ${view === option ? 'bg-breach' : 'bg-[#090A0C] text-breach'}`}
                   style={view === option ? { color: '#090A0C' } : undefined}
                 >
                   {option}
@@ -1229,19 +1307,28 @@ function Archive() {
         </div>
 
         <div className="absolute top-2 right-2 lg:top-4 lg:right-4 pointer-events-none z-30 flex flex-col items-end">
-          <button onClick={handleReturn} className="bg-[#090A0C] px-2 py-1 text-breach font-mono text-[11px] lg:text-xs tracking-[0.2em] uppercase border border-breach hover:bg-breach hover:text-[#090A0C] transition-colors duration-300 pointer-events-auto">
+          <button onClick={handleReturn} className="bg-[#090A0C] min-h-[40px] md:min-h-0 px-3 md:px-2 py-1 text-breach font-mono text-[11px] lg:text-xs tracking-[0.2em] uppercase border border-breach [@media(hover:hover)]:hover:!bg-[color:var(--theme-breach)] [@media(hover:hover)]:hover:!text-[#090A0C] transition-colors duration-300 pointer-events-auto">
             [ RETURN ]
           </button>
         </div>
 
         {!showIndex && (
           <>
-            <div className={`absolute bottom-4 right-4 text-breach font-mono text-[9px] md:text-[10px] pointer-events-none z-10 flex flex-col items-end transition-opacity duration-500 ${expandedProject !== null ? 'opacity-0' : 'opacity-100'}`}>
+            <div className={`absolute bottom-4 right-4 [@media(max-height:500px)]:hidden text-breach font-mono text-[9px] md:text-[10px] pointer-events-none z-10 flex flex-col items-end transition-opacity duration-500 ${expandedProject !== null ? 'opacity-0' : 'opacity-100'}`}>
               <span>SECTOR 22GR</span>
               <span className="animate-crt-flicker opacity-80">[ DRAG OR SCROLL ]</span>
             </div>
-            <div className={`absolute top-1/2 left-2 md:left-4 -translate-y-1/2 text-breach font-mono text-4xl md:text-2xl font-black pointer-events-none transition-opacity duration-500 ${expandedProject !== null ? 'opacity-0' : 'opacity-30'}`}>{'<'}</div>
-            <div className={`absolute top-1/2 right-2 md:right-4 -translate-y-1/2 text-breach font-mono text-4xl md:text-2xl font-black pointer-events-none transition-opacity duration-500 ${expandedProject !== null ? 'opacity-0' : 'opacity-30'}`}>{'>'}</div>
+            {[['<', -1, 'Previous project', 'left-4'], ['>', 1, 'Next project', 'left-[4.25rem] md:left-auto md:right-4']].map(([symbol, dir, label, side]) => (
+              <button
+                key={symbol}
+                type="button"
+                aria-label={label}
+                onClick={() => useMagiStore.getState().stepArchive(dir)}
+                className={`absolute bottom-4 md:bottom-auto md:top-1/2 ${side} md:-translate-y-1/2 z-10 w-11 h-11 md:h-20 flex items-center justify-center bg-[#090A0C]/80 border border-breach text-breach [@media(hover:hover)]:hover:!bg-[color:var(--theme-breach)] [@media(hover:hover)]:hover:!text-[#090A0C] font-mono text-2xl font-black transition-all duration-300 ${expandedProject !== null ? 'opacity-0 invisible' : 'opacity-100'}`}
+              >
+                {symbol}
+              </button>
+            ))}
           </>
         )}
       </div>
@@ -1278,6 +1365,7 @@ function AnimatedRoutes({ uiVisible, setUiVisible }) {
       <Routes location={displayLocation}>
         <Route path="/" element={<Home uiVisible={uiVisible} setUiVisible={setUiVisible} />} />
         <Route path="/archive/:projectId?" element={<Archive />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
   );
@@ -1400,12 +1488,14 @@ export default function App() {
                     <Navigation />
                   </div>
 
-                  <div className="w-14 sm:w-16 md:w-24 shrink-0 border-l border-infil flex items-center justify-center p-2 md:p-3">
+                  <ProfileLinks className="hidden md:flex ml-auto mr-4 mb-4 lg:mb-5 self-end" />
+
+                  <Link to="/" aria-label="Home" className="w-14 sm:w-16 md:w-24 [@media(max-height:500px)]:w-16 shrink-0 border-l border-infil flex items-center justify-center p-2 md:p-3">
                     <RaidoLogo className="w-full h-full text-infil drop-shadow-[0_0_4px_var(--theme-infil)]" />
-                  </div>
+                  </Link>
                 </div>
 
-                <DataTicker />
+                <div className="[@media(max-height:500px)]:hidden"><DataTicker /></div>
               </div>
 
               <main className="w-full flex-1 flex flex-col min-h-0 bg-transparent pointer-events-none">

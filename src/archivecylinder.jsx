@@ -53,7 +53,7 @@ export function ArchiveCylinder() {
     const handleWheel = (e) => {
         if (expandedProject !== null) return
         e.stopPropagation()
-        targetRotation.current += e.deltaY * 0.0015 // INVERTED math for intuitive scrolling
+        targetRotation.current += e.deltaY * 0.0035 // One mouse-wheel notch has to pass the halfway point, or it snaps back
         velocity.current = 0
     }
 
@@ -73,16 +73,24 @@ export function ArchiveCylinder() {
         }
     }
 
+    const stepBy = (steps) => {
+        const nearest = Math.round(targetRotation.current / snapAngle) * snapAngle
+        targetRotation.current = nearest + steps * snapAngle
+        velocity.current = 0
+    }
+
+    useEffect(() => useMagiStore.subscribe((state, previous) => {
+        if (state.archiveSteps !== previous.archiveSteps) stepBy(state.archiveSteps - previous.archiveSteps)
+    }), [snapAngle])
+
     // Keyboard access: arrows step between projects, Enter opens the centered one.
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if (expandedProject !== null || e.target.closest('input, textarea, button, a')) return
+            if (expandedProject !== null || e.target.closest('input, textarea')) return
             if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
                 e.preventDefault()
-                const nearest = Math.round(targetRotation.current / snapAngle) * snapAngle
-                targetRotation.current = nearest + (e.key === 'ArrowRight' ? snapAngle : -snapAngle)
-                velocity.current = 0
-            } else if (e.key === 'Enter') {
+                stepBy(e.key === 'ArrowRight' ? 1 : -1)
+            } else if (e.key === 'Enter' && !e.target.closest('button, a')) {
                 setExpandedProject(useMagiStore.getState().activeArchiveIndex)
             }
         }
@@ -112,7 +120,7 @@ export function ArchiveCylinder() {
     })
 
     const texturePaths = useMemo(() => PROJECTS_DATA.map(p => {
-        if (p.logo) return p.logo;
+        if (p.logo || p.cover) return p.logo || p.cover;
         const validImage = p.images && p.images.map(img => typeof img === 'string' ? img : img.src).find(src => !src.toLowerCase().endsWith('.mp4'));
         return validImage || '/project_thumb_1_1781201731671.png';
     }), [PROJECTS_DATA])
@@ -330,6 +338,7 @@ function ProjectCard({ index, project, numItems, radius, theme, args, cylinderRo
             ref={meshRef}
             onClick={(e) => {
                 e.stopPropagation()
+                if (e.delta > 8) return // the pointer travelled, so this was a drag
                 const isActive = matRef.current.uniforms.uActive.value > 0.5
                 onCardClick(index, isActive)
             }}

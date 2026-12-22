@@ -37,5 +37,9 @@ export const useMagiStore = create((set) => ({
     lightboxMedia: null,
     setLightboxMedia: (media) => set({ lightboxMedia: media }),
 
-    activeArchiveIndex: 0
+    activeArchiveIndex: 0,
+
+    // Running total of prev/next presses; the carousel turns by the difference.
+    archiveSteps: 0,
+    stepArchive: (dir) => set((state) => ({ archiveSteps: state.archiveSteps + dir }))
 }))

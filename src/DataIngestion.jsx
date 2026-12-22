@@ -521,9 +521,9 @@ export function DataIngestion({ uiVisible = true }) {
             `}</style>
 
             {hasWebGL && <div className="flex gap-1 sm:gap-2 w-full shrink-0">
-                <label className="cursor-pointer text-center p-2 sm:p-2.5 border border-[#E0E0E0] text-[#E0E0E0] text-[9.5px] min-[380px]:text-[11px] sm:text-[13px] font-mono tracking-wider sm:tracking-widest hover:bg-[#E0E0E0] hover:text-[#090A0C] transition-colors flex-[1.5] flex items-center justify-center whitespace-nowrap overflow-hidden">
+                <label className="cursor-pointer min-h-[44px] focus-within:bg-[#E0E0E0] focus-within:text-[#090A0C] text-center p-2 sm:p-2.5 border border-[#E0E0E0] text-[#E0E0E0] text-[9.5px] min-[380px]:text-[11px] sm:text-[13px] font-mono tracking-wider sm:tracking-widest hover:bg-[#E0E0E0] hover:text-[#090A0C] transition-colors flex-[1.5] flex items-center justify-center whitespace-nowrap overflow-hidden">
                     [&nbsp;LOAD&nbsp;TOPOLOGY&nbsp;.JPG&nbsp;]
-                    <input type="file" accept="image/jpeg, image/png" className="hidden" onChange={handleImageUpload} />
+                    <input type="file" accept="image/jpeg, image/png" className="sr-only" onChange={handleImageUpload} />
                 </label>
                 <button onClick={handleRandomizeTheme} className="cursor-pointer text-center p-2 sm:p-2.5 border border-[#E0E0E0] text-[#E0E0E0] text-[9.5px] min-[380px]:text-[11px] sm:text-[13px] font-mono tracking-wider sm:tracking-widest hover:bg-[#E0E0E0] hover:text-[#090A0C] transition-colors flex-[1] flex items-center justify-center whitespace-nowrap overflow-hidden">
                     [&nbsp;RANDOMIZE&nbsp;]
@@ -539,7 +539,7 @@ export function DataIngestion({ uiVisible = true }) {
                         {!isPlaying && progress === 0 && <span className="absolute text-[#333] font-mono text-[13px] tracking-widest pointer-events-none">AWAITING SIGNAL</span>}
                     </div>
 
-                    <button onClick={togglePlay} className="text-[#090A0C] bg-breach hover:bg-infil transition-colors w-12 h-16 shrink-0 flex items-center justify-center">
+                    <button onClick={togglePlay} aria-label={isPlaying ? 'Pause music' : 'Play music'} className="text-[#090A0C] bg-breach hover:bg-infil transition-colors w-12 h-16 shrink-0 flex items-center justify-center">
                         {isPlaying ? (
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" /></svg>
                         ) : (
@@ -562,6 +562,7 @@ export function DataIngestion({ uiVisible = true }) {
                             </svg>
                             <input
                                 type="range"
+                                aria-label="Music volume"
                                 min="0"
                                 max="1"
                                 step="0.01"
@@ -588,10 +589,11 @@ export function DataIngestion({ uiVisible = true }) {
                             const isActive = currentTrack === idx;
 
                             return (
-                                <div
+                                <button
+                                    type="button"
                                     key={idx}
                                     onClick={() => selectTrack(idx)}
-                                    className={`cursor-pointer font-mono text-[12px] uppercase tracking-widest px-2 py-1 transition-colors flex justify-between items-center shrink-0 ${isActive
+                                    className={`cursor-pointer font-mono text-[12px] text-left uppercase tracking-widest px-2 py-1 min-h-[40px] md:min-h-0 transition-colors flex justify-between items-center shrink-0 ${isActive
                                         ? 'bg-breach text-[#090A0C] font-bold'
                                         : 'text-infil hover:bg-[#1a1a1a]'
                                         }`}
@@ -602,7 +604,7 @@ export function DataIngestion({ uiVisible = true }) {
                                     <span className="opacity-70 text-[10px]">
                                         {isActive && isPlaying ? '||' : '►'}
                                     </span>
-                                </div>
+                                </button>
                             );
                         })}
                     </div>
