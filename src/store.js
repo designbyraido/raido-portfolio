@@ -1,5 +1,20 @@
 import { create } from 'zustand'
 
+// Pointer state shared by the sphere and the terrain. It changes every frame, so it is a plain
+// object instead of store state. Positions are in viewport pixels.
+export const scannerInput = {
+    x: 0,
+    y: 0,
+    kind: 'none', // 'none' | 'mouse' | 'touch'
+    down: false, // a finger is on the screen
+    holdUntil: 0, // keeps a quick tap alive long enough to be seen
+    dx: 0, // finger travel since the sphere last read it
+    dy: 0,
+    grabbed: false, // the finger landed on the sphere
+    sphere: null, // { x, y, r } while the sphere is on the page
+    level: 0, // 0 idle to 1 fully engaged
+}
+
 export const useMagiStore = create((set) => ({
     // 1. Data Streams
     audioData: new Uint8Array(128),

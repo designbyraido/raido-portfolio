@@ -3,7 +3,7 @@ import { useGSAP } from '@gsap/react'
 import { BrowserRouter as Router, Routes, Route, NavLink, Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useFrame } from '@react-three/fiber'
 import { OrthographicCamera, MeshDistortMaterial } from '@react-three/drei'
-import { useMagiStore } from './store'
+import { useMagiStore, scannerInput } from './store'
 import { DataIngestion } from './DataIngestion'
 import React, { useRef, useState, useEffect, useMemo, Suspense } from 'react'
 import * as THREE from 'three'
@@ -59,12 +59,93 @@ const noise = (x, y) => {
   return a * (1.0 - uX) + b * uX + (c - a) * uY * (1.0 - uX) + (d - b) * uX * uY;
 };
 
+// Phones and tablets: the main pointer is a finger.
+const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches
+
+// Smoothing that feels the same at 30, 60 or 120 frames a second.
+const damp = (rate, delta) => 1 - Math.exp(-rate * delta)
+
+// 1 up to `near`, then fades to 0 at `far`.
+const falloff = (distance, near, far) => THREE.MathUtils.clamp((far - distance) / (far - near), 0, 1)
+
+const rollAxis = new THREE.Vector3()
+const rollStep = new THREE.Quaternion()
+function rollSphere(group, turnX, turnY) {
+  const angle = Math.hypot(turnX, turnY)
+  if (!group || angle < 1e-5) return
+  group.quaternion.premultiply(rollStep.setFromAxisAngle(rollAxis.set(turnX / angle, turnY / angle, 0), angle))
+}
+
+// The full terrain is 800x800 units with 512x512 cells, but a phone only ever shows a narrow strip.
+// This is that strip of the same grid with the same UVs, so it looks identical with about 3% of the points.
+function createTerrainStrip() {
+  const cell = 800 / 512
+  const [left, right, bottom, top] = [-40, 40, -90, 125].map((edge) => Math.round((edge + 400) / cell))
+  const geometry = new THREE.PlaneGeometry((right - left) * cell, (top - bottom) * cell, right - left, top - bottom)
+  geometry.translate(((left + right) / 2) * cell - 400, ((bottom + top) / 2) * cell - 400, 0)
+  const { position, uv } = geometry.attributes
+  for (let i = 0; i < position.count; i++) uv.setXY(i, position.getX(i) / 800 + 0.5, position.getY(i) / 800 + 0.5)
+  return geometry
+}
+
+function useScannerInput() {
+  useEffect(() => {
+    const input = scannerInput
+    let lastTouch = -Infinity
+
+    const onMouse = (e) => {
+      // Phones send a made-up mouse move after every tap.
+      if (performance.now() - lastTouch < 1000) return
+      input.kind = 'mouse'
+      input.x = e.clientX
+      input.y = e.clientY
+    }
+    const onMouseLeave = () => { if (input.kind === 'mouse') input.kind = 'none' }
+    const onTouchStart = (e) => {
+      const touch = e.touches[0]
+      lastTouch = performance.now()
+      Object.assign(input, { kind: 'touch', down: true, holdUntil: lastTouch + 160, x: touch.clientX, y: touch.clientY, dx: 0, dy: 0 })
+      const { sphere } = input
+      input.grabbed = !!sphere && Math.hypot(input.x - sphere.x, input.y - sphere.y) < sphere.r * 1.4
+    }
+    const onTouchMove = (e) => {
+      const touch = e.touches[0]
+      lastTouch = performance.now()
+      input.dx += touch.clientX - input.x
+      input.dy += touch.clientY - input.y
+      input.x = touch.clientX
+      input.y = touch.clientY
+    }
+    const onTouchEnd = (e) => {
+      lastTouch = performance.now()
+      if (e.touches.length) return
+      input.down = false
+      input.grabbed = false
+    }
+
+    const passive = { passive: true }
+    window.addEventListener('mousemove', onMouse)
+    document.documentElement.addEventListener('mouseleave', onMouseLeave)
+    window.addEventListener('touchstart', onTouchStart, passive)
+    window.addEventListener('touchmove', onTouchMove, passive)
+    window.addEventListener('touchend', onTouchEnd)
+    window.addEventListener('touchcancel', onTouchEnd)
+    return () => {
+      window.removeEventListener('mousemove', onMouse)
+      document.documentElement.removeEventListener('mouseleave', onMouseLeave)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchcancel', onTouchEnd)
+    }
+  }, [])
+}
+
 function BackgroundRadar() {
   const meshRef = useRef()
   const groupRef = useRef()
 
   const displacementTexture = useMagiStore((state) => state.displacementTexture)
-  const gravityRadius = useMagiStore((state) => state.gravityRadius)
   const theme = useMagiStore((state) => state.theme)
 
   const activeTheme = {
@@ -72,9 +153,6 @@ function BackgroundRadar() {
     breach: theme?.breach || '#FF3333'
   };
 
-  const rawMouse = useRef({ x: 0, y: 0 })
-  const hasMoved = useRef(false)
-  const isTouch = useRef(false)
   const smoothedActivity = useRef(0)
 
   const previousEnergy = useRef(0)
@@ -90,35 +168,8 @@ function BackgroundRadar() {
   const waveRadii = useMemo(() => new THREE.Vector3(1000, 1000, 1000), [])
   const waveIntensities = useMemo(() => new THREE.Vector3(0, 0, 0), [])
 
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      hasMoved.current = true;
-      if (e.touches && e.touches.length > 0) {
-        isTouch.current = true;
-        rawMouse.current.x = e.touches[0].clientX;
-        rawMouse.current.y = e.touches[0].clientY;
-      } else if (!e.touches) {
-        isTouch.current = false;
-        rawMouse.current.x = e.clientX;
-        rawMouse.current.y = e.clientY;
-      }
-    }
-    const handleTouchEnd = () => {
-      hasMoved.current = false;
-    }
 
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('touchmove', handleMouseMove, { passive: true })
-    window.addEventListener('touchstart', handleMouseMove, { passive: true })
-    window.addEventListener('touchend', handleTouchEnd)
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('touchmove', handleMouseMove)
-      window.removeEventListener('touchstart', handleMouseMove)
-      window.removeEventListener('touchend', handleTouchEnd)
-    }
-  }, [])
+  const phoneTerrain = useMemo(() => isCoarsePointer ? createTerrainStrip() : null, [])
 
   const seedX = useMemo(() => Math.random() * 1000.0, [])
   const seedY = useMemo(() => Math.random() * 1000.0, [])
@@ -504,39 +555,25 @@ function BackgroundRadar() {
     const normalizedPump = Math.min(1.0, impactEnvelope.current * 8.0);
     meshRef.current.material.uniforms.uTracerAudioPump.value = normalizedPump;
 
-    meshRef.current.material.uniforms.uGravityRadius.value = displacementTexture ? gravityRadius : 0;
+    meshRef.current.material.uniforms.uGravityRadius.value = displacementTexture ? useMagiStore.getState().gravityRadius : 0;
     meshRef.current.material.uniforms.uDisplacement.value = displacementTexture
     meshRef.current.material.uniforms.uIntroFade.value = Math.min(1.0, meshRef.current.material.uniforms.uIntroFade.value + 0.003);
 
     const isHoveringUi = document.body.classList.contains('hovering-ui');
 
-    let px = 0;
-    let py = 0;
-    if (hasMoved.current && !isHoveringUi) {
-      px = (rawMouse.current.x / window.innerWidth) * 2 - 1;
-      py = -(rawMouse.current.y / window.innerHeight) * 2 + 1;
-    }
-    const dist = Math.sqrt(px * px + py * py);
-    const maxDist = 0.7;
-    const fullPowerDist = 0.25;
-    let localMouseActivity = 0;
+    // Next to the sphere the two react together. On other pages the middle of the window is the target.
+    const isMouse = scannerInput.kind === 'mouse' && !isHoveringUi;
+    const px = isMouse ? (scannerInput.x / window.innerWidth) * 2 - 1 : 0;
+    const py = isMouse ? -(scannerInput.y / window.innerHeight) * 2 + 1 : 0;
+    let targetActivity = 0;
+    if (scannerInput.sphere) targetActivity = isHoveringUi ? 0 : scannerInput.level;
+    else if (isMouse) targetActivity = falloff(Math.hypot(px, py), 0.25, 0.7);
 
-    if (hasMoved.current && !isTouch.current && !isHoveringUi) {
-      if (dist <= fullPowerDist) localMouseActivity = 1.0;
-      else if (dist < maxDist) localMouseActivity = 1.0 - ((dist - fullPowerDist) / (maxDist - fullPowerDist));
-    }
-    smoothedActivity.current += (localMouseActivity - smoothedActivity.current) * 0.08;
+    smoothedActivity.current += (targetActivity - smoothedActivity.current) * damp(8, delta);
     meshRef.current.material.uniforms.uActivity.value = smoothedActivity.current;
 
-    let globalPx = 0;
-    let globalPy = 0;
-    if (hasMoved.current && !isHoveringUi) {
-      globalPx = (rawMouse.current.x / window.innerWidth) * 2 - 1;
-      globalPy = -(rawMouse.current.y / window.innerHeight) * 2 + 1;
-    }
-
-    const targetGroupX = isTouch.current || isHoveringUi ? 0 : (globalPy * -0.3);
-    const targetGroupY = isTouch.current || isHoveringUi ? 0 : (globalPx * 0.3);
+    const targetGroupX = isCoarsePointer ? 0 : (py * -0.3);
+    const targetGroupY = isCoarsePointer ? 0 : (px * 0.3);
 
     groupRef.current.rotation.x += (targetGroupX - groupRef.current.rotation.x) * 0.02;
     groupRef.current.rotation.y += (targetGroupY - groupRef.current.rotation.y) * 0.02;
@@ -546,15 +583,15 @@ function BackgroundRadar() {
 
   return (
     <group ref={groupRef}>
-      <mesh ref={meshRef} position={[0, -10, -25]}>
-        <planeGeometry args={[800, 800, 512, 512]} />
+      <mesh ref={meshRef} position={[0, -10, -25]} frustumCulled={false}>
+        {isCoarsePointer ? <primitive object={phoneTerrain} attach="geometry" /> : <planeGeometry args={[800, 800, 512, 512]} />}
         <shaderMaterial args={[shaderArgs]} extensions={{ derivatives: true }} />
       </mesh>
     </group>
   )
 }
 
-function TopologyGrid() {
+function TopologyGrid({ frameRef, centered }) {
   const meshRef = useRef()
   const groupRef = useRef()
   const matRef = useRef()
@@ -571,45 +608,22 @@ function TopologyGrid() {
     breach: theme?.breach || '#FF3333'
   };
 
-  const rawMouse = useRef({ x: 0, y: 0 })
-  const hasMoved = useRef(false)
-  const isTouch = useRef(false)
   const colorActivity = useRef(0)
+  const placed = useRef(null)
 
   const highThreshold = useRef(0.15)
   const impactLerp = useRef(0)
   const glowLerp = useRef(0)
   const lastHitTime = useRef(0)
 
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      hasMoved.current = true;
-      if (e.touches && e.touches.length > 0) {
-        isTouch.current = true;
-        rawMouse.current.x = e.touches[0].clientX;
-        rawMouse.current.y = e.touches[0].clientY;
-      } else if (!e.touches) {
-        isTouch.current = false;
-        rawMouse.current.x = e.clientX;
-        rawMouse.current.y = e.clientY;
-      }
-    }
-    const handleTouchEnd = () => {
-      hasMoved.current = false;
-    }
+  // The frame the sphere belongs in, and the canvas it is drawn on. With the HUD off on a phone the
+  // canvas covers the whole screen, so the sphere can move and distort without being cut off.
+  const spinRef = useRef()
+  const spin = useRef({ x: 0, y: 0 })
+  const offset = useRef({ x: 0, y: 0 })
+  const float = useRef({ x: 0, y: 0 })
 
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('touchmove', handleMouseMove, { passive: true })
-    window.addEventListener('touchstart', handleMouseMove, { passive: true })
-    window.addEventListener('touchend', handleTouchEnd)
-
-    return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('touchmove', handleMouseMove)
-      window.removeEventListener('touchstart', handleMouseMove)
-      window.removeEventListener('touchend', handleTouchEnd)
-    }
-  }, [])
+  useEffect(() => () => { scannerInput.sphere = null; scannerInput.level = 0 }, [])
 
   const activeEmissive = useMemo(() => new THREE.Color(activeTheme.breach), [activeTheme.breach])
   const idleEmissive = useMemo(() => new THREE.Color(activeTheme.infilAlt), [activeTheme.infilAlt])
@@ -638,11 +652,46 @@ function TopologyGrid() {
     return tex
   }, [])
 
-  useFrame((state) => {
+  useFrame((state, rawDelta) => {
     if (!meshRef.current || !matRef.current || !groupRef.current) return
 
     meshRef.current.rotation.order = 'YXZ';
     groupRef.current.rotation.order = 'YXZ';
+    const delta = Math.min(rawDelta, 0.1);
+    const now = performance.now();
+
+    // Fit the sphere to its frame, and work out where it is on screen.
+    const canvas = state.gl.domElement.getBoundingClientRect();
+    const frame = centered || !frameRef.current ? canvas : frameRef.current.getBoundingClientRect();
+    const targetZoom = THREE.MathUtils.clamp(Math.min(frame.width, frame.height) / 4.3, 46, 80);
+    const camera = state.camera;
+    if (Math.abs(targetZoom - camera.zoom) > 0.05) {
+      camera.zoom += (targetZoom - camera.zoom) * (placed.current ? damp(5, delta) : 1);
+      camera.updateProjectionMatrix();
+    }
+    const canvasX = canvas.left + canvas.width / 2;
+    const canvasY = canvas.top + canvas.height / 2;
+    const home = { x: frame.left + frame.width / 2 - canvasX, y: frame.top + frame.height / 2 - canvasY };
+    if (!placed.current) {
+      offset.current = home;
+      placed.current = { width: canvas.width, height: canvas.height, x: canvasX, y: canvasY };
+    } else if (Math.abs(placed.current.height - canvas.height) > 1 || Math.abs(placed.current.width - canvas.width) > 1) {
+      // The canvas was resized: keep the sphere where it was on screen, then let it glide.
+      offset.current = { x: offset.current.x + placed.current.x - canvasX, y: offset.current.y + placed.current.y - canvasY };
+      placed.current.width = canvas.width;
+      placed.current.height = canvas.height;
+    }
+    placed.current.x = canvasX;
+    placed.current.y = canvasY;
+    offset.current.x += (home.x - offset.current.x) * damp(5, delta);
+    offset.current.y += (home.y - offset.current.y) * damp(5, delta);
+
+    const input = scannerInput;
+    const radius = 1.5 * camera.zoom;
+    if (!input.sphere) input.sphere = { x: 0, y: 0, r: radius };
+    input.sphere.x = canvasX + offset.current.x;
+    input.sphere.y = canvasY + offset.current.y;
+    input.sphere.r = radius;
 
     const { audioData } = useMagiStore.getState()
     let highMax = 0;
@@ -671,26 +720,38 @@ function TopologyGrid() {
     impactLerp.current += (hitTrigger - impactLerp.current) * (hitTrigger > 0 ? 0.6 : 0.06);
     glowLerp.current += (hitTrigger - glowLerp.current) * (hitTrigger > 0 ? 0.5 : 0.05);
 
-    let px = 0;
-    let py = 0;
+    // How close the pointer is to the sphere itself, in sphere radii.
+    const fromX = (input.x - input.sphere.x) / radius;
+    const fromY = -(input.y - input.sphere.y) / radius;
+    const reach = Math.hypot(fromX, fromY);
+    const isTouch = input.kind === 'touch';
+    let engaged = 0;
+    if (isTouch) engaged = input.down || now < input.holdUntil ? falloff(reach, 1.3, 2.2) : 0;
+    else if (input.kind === 'mouse') engaged = falloff(reach, 1.5, 4.2);
 
-    if (hasMoved.current) {
-      px = (rawMouse.current.x / window.innerWidth) * 2 - 1;
-      py = -(rawMouse.current.y / window.innerHeight) * 2 + 1;
+    // Quick to wake up. After a touch it settles over a couple of seconds.
+    const settle = isTouch ? 1.6 : 6;
+    input.level += (engaged - input.level) * damp(engaged > input.level ? 16 : settle, delta);
+    const mouseExcitement = input.level < 0.002 ? 0 : input.level;
+    const px = THREE.MathUtils.clamp(fromX / (isTouch ? 1.5 : 4.2), -1, 1);
+    const py = THREE.MathUtils.clamp(fromY / (isTouch ? 1.5 : 4.2), -1, 1);
+
+    // A finger on the sphere rolls it like a trackball, and it keeps rolling after letting go.
+    if (input.grabbed && (input.dx || input.dy)) {
+      const turnY = input.dx / radius;
+      const turnX = input.dy / radius;
+      const blend = damp(25, delta);
+      spin.current.x += (turnX / delta - spin.current.x) * blend;
+      spin.current.y += (turnY / delta - spin.current.y) * blend;
+      rollSphere(spinRef.current, turnX, turnY);
+    } else {
+      if (!input.down) rollSphere(spinRef.current, spin.current.x * delta, spin.current.y * delta);
+      const drag = 1 - damp(input.down ? 12 : 1.4, delta);
+      spin.current.x *= drag;
+      spin.current.y *= drag;
     }
-
-    const dist = Math.sqrt(px * px + py * py);
-    const maxDist = 0.7;
-    const fullPowerDist = 0.25;
-    let mouseExcitement = 0;
-
-    if (hasMoved.current && !isTouch.current) {
-      if (dist <= fullPowerDist) {
-        mouseExcitement = 1.0;
-      } else if (dist < maxDist) {
-        mouseExcitement = 1.0 - ((dist - fullPowerDist) / (maxDist - fullPowerDist));
-      }
-    }
+    input.dx = 0;
+    input.dy = 0;
 
     const activity = Math.min(1.0, mouseExcitement + impactLerp.current);
     const glowActivity = Math.min(1.0, mouseExcitement + glowLerp.current);
@@ -699,50 +760,48 @@ function TopologyGrid() {
       setSphereActivity(activity);
     }
 
-    meshRef.current.rotation.x += 0.003;
-    meshRef.current.rotation.y += 0.005;
+    meshRef.current.rotation.x += 0.18 * delta;
+    meshRef.current.rotation.y += 0.3 * delta;
 
-    let targetX = 0;
-    let targetY = 0;
-    let parallaxX = 0;
-    let parallaxY = 0;
+    // Space left around the sphere, so it never leans or swells past the edge of its canvas.
+    const room = Math.max(0, Math.min(canvas.width, canvas.height) / camera.zoom / 2 - 1.65);
+    const reachable = Math.min(1, room / 1.6);
 
-    if (isTouch.current) {
-      targetX = -0.2 + Math.sin(state.clock.elapsedTime * 0.2) * 0.05;
-      targetY = Math.cos(state.clock.elapsedTime * 0.15) * 0.05;
-      parallaxX = Math.sin(state.clock.elapsedTime * 0.1) * 0.1;
-      parallaxY = Math.cos(state.clock.elapsedTime * 0.2) * 0.1;
-    } else {
-      targetX = -0.2 + (py * 1.5 * activity);
-      targetY = (px * 2.5 * activity);
-      parallaxX = (px * 1.0) * activity;
-      parallaxY = (py * 1.0) * activity;
-    }
+    const lean = mouseExcitement * (isTouch ? 0.35 : 1);
+    const drift = 1 - mouseExcitement;
+    const time = state.clock.elapsedTime;
+    const targetX = -0.2 + Math.sin(time * 0.2) * 0.05 * drift - (py * 1.5 * lean);
+    const targetY = Math.cos(time * 0.15) * 0.05 * drift + (px * 2.5 * lean);
+    const parallaxX = px * mouseExcitement * reachable;
+    const parallaxY = py * mouseExcitement * reachable;
 
-    groupRef.current.rotation.x += (targetX - groupRef.current.rotation.x) * 0.05;
-    groupRef.current.rotation.y += (targetY - groupRef.current.rotation.y) * 0.05;
+    const follow = damp(mouseExcitement > 0.05 ? 7 : 3, delta);
+    groupRef.current.rotation.x += (targetX - groupRef.current.rotation.x) * follow;
+    groupRef.current.rotation.y += (targetY - groupRef.current.rotation.y) * follow;
 
-    const hoverY = Math.sin(state.clock.elapsedTime * 1.2) * 0.25;
-    groupRef.current.position.x += (parallaxX - groupRef.current.position.x) * 0.05;
-    groupRef.current.position.y += ((parallaxY + hoverY) - groupRef.current.position.y) * 0.05;
+    const hoverY = Math.sin(time * 1.2) * 0.25 * Math.min(1, room / 0.5);
+    float.current.x += (parallaxX - float.current.x) * follow;
+    float.current.y += (parallaxY + hoverY - float.current.y) * follow;
+    groupRef.current.position.x = float.current.x + offset.current.x / camera.zoom;
+    groupRef.current.position.y = float.current.y - offset.current.y / camera.zoom;
 
     const targetScale = 1.0 + (impactLerp.current * 0.3) + (activity * 0.1);
 
-    meshRef.current.scale.x += (targetScale - meshRef.current.scale.x) * 0.25;
+    meshRef.current.scale.x += (targetScale - meshRef.current.scale.x) * damp(17, delta);
     meshRef.current.scale.y = meshRef.current.scale.x;
     meshRef.current.scale.z = meshRef.current.scale.x;
     setSphereScale(meshRef.current.scale.x)
 
     if (matRef.current) {
-      colorActivity.current += (glowActivity - colorActivity.current) * 0.15;
+      colorActivity.current += (glowActivity - colorActivity.current) * damp(12, delta);
       const colorBlend = Math.min(1.0, colorActivity.current * 4.0);
       matRef.current.emissive.copy(idleEmissive).lerp(activeEmissive, colorBlend);
 
-      const targetDistort = 0.1 + (impactLerp.current * 2.5) + (activity * 0.9);
+      const targetDistort = 0.1 + ((impactLerp.current * 2.5) + (activity * 0.9)) * (0.3 + 0.7 * reachable);
       const targetSpeed = 2.0 + (impactLerp.current * 20.0) + (activity * 6.0);
 
-      matRef.current.distort += (targetDistort - matRef.current.distort) * 0.25;
-      matRef.current.speed += (targetSpeed - matRef.current.speed) * 0.25;
+      matRef.current.distort += (targetDistort - matRef.current.distort) * damp(17, delta);
+      matRef.current.speed += (targetSpeed - matRef.current.speed) * damp(17, delta);
 
       const baseIntensity = 0.5 + (glowActivity * 0.5);
       const humAmplitude = 0.1;
@@ -762,26 +821,28 @@ function TopologyGrid() {
 
   return (
     <group ref={groupRef}>
-      <mesh ref={meshRef}>
-        {geometries[shapeIndex]}
+      <group ref={spinRef}>
+        <mesh ref={meshRef}>
+          {geometries[shapeIndex]}
 
-        <MeshDistortMaterial
-          ref={matRef}
-          color="#090A0C"
-          emissiveIntensity={1.0}
-          speed={4}
-          distort={0.4}
-          wireframe={false}
-          emissiveMap={stripeTexture}
-          transparent={true}
-          opacity={1.0}
-          roughness={1.0}
-          metalness={0.0}
-          envMapIntensity={0.0}
-          toneMapped={false}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
+          <MeshDistortMaterial
+            ref={matRef}
+            color="#090A0C"
+            emissiveIntensity={1.0}
+            speed={4}
+            distort={0.4}
+            wireframe={false}
+            emissiveMap={stripeTexture}
+            transparent={true}
+            opacity={1.0}
+            roughness={1.0}
+            metalness={0.0}
+            envMapIntensity={0.0}
+            toneMapped={false}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      </group>
     </group>
   )
 }
@@ -928,6 +989,24 @@ function Home({ uiVisible, setUiVisible }) {
   const [hasScrolled, setHasScrolled] = useState(false);
   const [canScroll, setCanScroll] = useState(false);
   const pageRef = useRef(null);
+  const frameRef = useRef(null);
+
+  // Below xl, hiding the HUD hands the sphere the whole screen. The switch waits for the panels to
+  // fade out, and on the way back for the sphere to return to its frame.
+  const [fullScreen, setFullScreen] = useState(null);
+  const hudHasShown = useRef(false);
+  useEffect(() => {
+    if (uiVisible) hudHasShown.current = true;
+    if (!hudHasShown.current) return;
+    const update = () => {
+      if (uiVisible || window.innerWidth >= 1280) return setFullScreen(null);
+      const frame = frameRef.current.getBoundingClientRect();
+      setFullScreen({ left: -frame.left - frameRef.current.clientLeft, top: -frame.top - frameRef.current.clientTop, width: window.innerWidth, height: window.innerHeight });
+    };
+    const timer = setTimeout(update, uiVisible ? 900 : 800);
+    window.addEventListener('resize', update);
+    return () => { clearTimeout(timer); window.removeEventListener('resize', update); };
+  }, [uiVisible]);
   const sidebarRef = useRef(null);
   const sidebarScrollTimeoutRef = useRef(null);
 
@@ -998,12 +1077,12 @@ function Home({ uiVisible, setUiVisible }) {
         </button>
       </div>
 
-      <div ref={pageRef} onScroll={handleSidebarScroll} className={`w-full h-full flex flex-col xl:grid xl:grid-cols-12 gap-2 pointer-events-auto xl:pointer-events-none overflow-y-auto overflow-x-hidden xl:overflow-visible custom-scrollbar ${sidebarScrollbarVisible ? 'scrollbar-visible' : ''}`}>
+      <div ref={pageRef} onScroll={handleSidebarScroll} className={`w-full h-full flex flex-col xl:grid xl:grid-cols-12 gap-2 pointer-events-auto xl:pointer-events-none ${fullScreen ? 'overflow-visible' : 'overflow-y-auto overflow-x-hidden'} xl:overflow-visible custom-scrollbar ${sidebarScrollbarVisible ? 'scrollbar-visible' : ''}`}>
 
       <section className={`transition-all duration-1000 ease-in-out h-[36vh] min-h-[180px] md:h-[42vh] xl:h-full xl:col-span-8 flex flex-col pointer-events-none relative shrink-0 min-h-0`}>
-        <div className={`xl:absolute xl:inset-0 flex-1 w-full h-full relative min-h-0 min-w-0 pointer-events-auto transition-colors duration-1000 ease-in-out border ${uiVisible ? 'border-infil' : 'border-transparent'}`}>
-          <div className="absolute inset-0">
-            <SafeCanvas fallback={<ScannerFallback />}><ambientLight intensity={1.0} /><OrthographicCamera makeDefault position={[0, 0, 5]} zoom={80} /><TopologyGrid /></SafeCanvas>
+        <div ref={frameRef} style={{ touchAction: uiVisible ? 'pan-y' : 'none' }} className={`xl:absolute xl:inset-0 flex-1 w-full h-full relative min-h-0 min-w-0 pointer-events-auto transition-colors duration-1000 ease-in-out border ${uiVisible ? 'border-infil' : 'border-transparent'}`}>
+          <div className={`absolute ${fullScreen ? (uiVisible ? 'pointer-events-none' : '') : 'inset-0'}`} style={fullScreen || undefined}>
+            <SafeCanvas fallback={<ScannerFallback />}><ambientLight intensity={1.0} /><OrthographicCamera makeDefault position={[0, 0, 5]} zoom={80} /><TopologyGrid frameRef={frameRef} centered={!!fullScreen && !uiVisible} /></SafeCanvas>
           </div>
           <div className={`absolute top-2 left-2 lg:top-4 lg:left-4 pointer-events-none transition-all duration-1000 ease-in-out ${uiVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}><div className="px-2 py-1 text-infil font-mono text-[10px] lg:text-xs tracking-[0.2em] uppercase">{hasWebGL ? '[ SCANNING TOPOLOGY... ]' : '[ STATIC MODE ]'}</div></div>
         </div>
@@ -1381,6 +1460,7 @@ function AnimatedRoutes({ uiVisible, setUiVisible }) {
 
 export default function App() {
   const [uiVisible, setUiVisible] = useState(false);
+  useScannerInput();
   const theme = useMagiStore((state) => state.theme);
   const activeTheme = { infil: theme?.infil || '#FFB000', infilAlt: theme?.infilAlt || '#42ea96', breach: theme?.breach || '#FF3333' };
 
@@ -1484,7 +1564,7 @@ export default function App() {
               <Reticle className="absolute bottom-1 right-1 w-2 h-2 md:bottom-[7px] md:right-[7px] md:w-[10px] md:h-[10px] lg:bottom-2.5 lg:right-2.5 lg:w-3 lg:h-3 text-infil opacity-90" />
             </div>
 
-            <div ref={mainScrollRef} className="absolute inset-0 flex flex-col gap-2 overflow-hidden pointer-events-none p-3 md:p-5 lg:p-6">
+            <div ref={mainScrollRef} className={`absolute inset-0 flex flex-col gap-2 ${uiVisible ? 'overflow-hidden' : ''} pointer-events-none p-3 md:p-5 lg:p-6`}>
 
               <div className={`transition-all duration-1000 ease-in-out pointer-events-auto shrink-0 flex flex-col gap-2 ${uiVisible ? 'opacity-100 translate-y-0' : 'opacity-0 !pointer-events-none -translate-y-4'}`}>
 
