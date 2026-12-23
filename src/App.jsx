@@ -316,13 +316,24 @@ function BackgroundRadar() {
                   finalColor += uBreachColor * band * 0.12;
               }
           }
-          // Sweep layer: a beam turns around the sphere and lights the lines it crosses.
+          // Sweep layer: a beam turns around the sphere, lights the ground it crosses and leaves an afterglow.
+          // The rest of the ground dims, so the light has something to stand out from.
           if (uLayers.x > 0.0) {
-              vec2 away = ground - uCenter;
-              float turn = fract((atan(away.y * 0.6, away.x) / 6.2831853 + uSweep.x) * uSweep.w * uSweep.z);
-              float beam = pow(1.0 - turn, mix(16.0, 1.2, uSweep.y)) * uLayers.x * smoothstep(2.0, 7.0, length(away));
-              finalColor += (uColor * 0.9 + 0.35) * beam * greenLine;
-              finalColor += uColor * beam * 0.07;
+              vec2 toSpot = ground - uCenter;
+              float reach = length(toSpot);
+              float turn = fract((atan(toSpot.y * 0.6, toSpot.x) / 6.2831853 + uSweep.x) * uSweep.w * uSweep.z);
+              float near = smoothstep(2.0, 7.0, reach);
+              float trail = pow(1.0 - turn, mix(14.0, 1.1, uSweep.y)) * near;
+              // How far behind the leading edge this spot is, along the ground.
+              float behind = turn / uSweep.z * 6.2831853 * reach;
+              float front = exp(-behind / 1.6) * near;
+              float wide = 1.0 - smoothstep(0.8, 2.6, pixelDist);
+              float lines = mix(greenLine, max(greenLine, wide * step(0.004, rawDf)), trail);
+              vec3 hot = mix(uColor, vec3(1.0), 0.65);
+              vec3 swept = finalColor * mix(0.4, 1.0, trail);
+              swept += mix(uColor * 1.5, hot * 1.9, front) * lines * trail;
+              swept += uColor * trail * (0.14 + 0.32 * (1.0 - slope.z)) + hot * front * 0.4;
+              finalColor = mix(finalColor, swept, uLayers.x);
           }
           
           vec2 worldUv = vUv + uShift / 800.0;
@@ -541,7 +552,9 @@ function BackgroundRadar() {
     smoothedActivity.current += (targetActivity - smoothedActivity.current) * damp(8, delta);
     meshRef.current.material.uniforms.uActivity.value = smoothedActivity.current;
 
-    const targetGroupX = isCoarsePointer ? 0 : (py * -0.3);
+    // Tipping toward the top would hide the crater under the solid behind its own front edge.
+    const crater = Math.max(useScanner.getState().on ? 1 : 0, song.amount);
+    const targetGroupX = isCoarsePointer ? 0 : (py * (py > 0 ? -0.3 + 0.26 * crater : -0.3));
     const targetGroupY = isCoarsePointer ? 0 : (px * 0.3);
 
     groupRef.current.rotation.x += (targetGroupX - groupRef.current.rotation.x) * 0.02;
@@ -1047,16 +1060,20 @@ function Home({ uiVisible, setUiVisible }) {
 
   useEffect(() => {
     let timeoutId;
-    const handleActivity = () => {
+    // How long the scanner controls stay up. A finger needs longer to reach the next button.
+    const wait = window.matchMedia('(pointer: coarse)').matches ? 3000 : 2000;
+    const handleActivity = (e) => {
+      // Browsers also report a move when the page changes under a pointer that is still.
+      if (e.type === 'mousemove' && !e.movementX && !e.movementY) return;
       setIsMouseIdle(false);
       clearTimeout(timeoutId);
-      timeoutId = setTimeout(() => setIsMouseIdle(true), 5000);
+      timeoutId = setTimeout(() => setIsMouseIdle(true), wait);
     };
     // Not the keyboard: steering with keys keeps the screen clear.
     window.addEventListener('mousemove', handleActivity);
     window.addEventListener('touchstart', handleActivity, { passive: true });
     window.addEventListener('touchmove', handleActivity, { passive: true });
-    timeoutId = setTimeout(() => setIsMouseIdle(true), 5000);
+    timeoutId = setTimeout(() => setIsMouseIdle(true), wait);
 
     return () => {
       window.removeEventListener('mousemove', handleActivity);

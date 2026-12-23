@@ -32,7 +32,7 @@
 /* Scanner drive mode: the tracer on the ground replaces the pointer. */
 @media (pointer: fine) {
   html.driving, html.driving * { cursor: none !important; }
-  html.driving .scanner-controls * { cursor: pointer !important; }
+  html.driving .scanner-controls *, html.driving .scanner-button, html.driving .scanner-button * { cursor: pointer !important; }
   .pointer-coarse-only { display: none; }
 }
 @media (pointer: coarse) {

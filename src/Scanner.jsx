@@ -5,6 +5,7 @@ import { useMagiStore, scannerInput } from './store'
 import { getTrackTime, TRACKS, usePlayer } from './player'
 import { addPing } from './songHistory'
 import { DRIVE_KEYS, drive } from './Drive'
+import { generateRandomNeonTheme } from './DataIngestion'
 
 // What the page turns into with the HUD off: the solid, the landscape and a few controls.
 // The sweep and waves are part of the ground itself, in the terrain shader.
@@ -14,7 +15,7 @@ export const useScanner = create((set) => ({
     on: false,
     layers: { sweep: false, wave: false },
     options: {
-        sweep: { speed: 0.12, width: 0.4, beams: 1, reverse: false },
+        sweep: { speed: 0.14, width: 0.6, beams: 1, reverse: false },
         wave: { height: 1, speed: 1, size: 1, direction: 0 },
     },
     setOption: (layer, key, value) => set((state) => ({ options: { ...state.options, [layer]: { ...state.options[layer], [key]: value } } })),
@@ -99,6 +100,13 @@ function DriveHelp() {
             </div>
         </div>
     )
+}
+
+// New colors and the next solid. The landscape stays, so the song keeps its shape.
+const randomize = () => {
+    const { setBaseTheme, randomizeShape } = useMagiStore.getState()
+    setBaseTheme(generateRandomNeonTheme())
+    randomizeShape()
 }
 
 const pad = (n, size) => String(Math.max(0, Math.floor(n))).padStart(size, '0')
@@ -193,6 +201,7 @@ export function Scanner({ idle, onExit }) {
             const index = Number(e.key) - 1
             if (LAYERS[index]) toggle(LAYERS[index])
             else if (e.key === '3') setDrive(!useScanner.getState().drive)
+            else if (e.code === 'KeyR') e.repeat || randomize()
             else if (e.key === 'Escape') onExit()
         }
         const onKeyUp = (e) => drive.keys.delete(e.code)
@@ -244,6 +253,16 @@ export function Scanner({ idle, onExit }) {
     return createPortal(
         <>
             <Counter />
+            <button
+                type="button"
+                onClick={randomize}
+                onFocus={(e) => setFocused(e.target.matches(':focus-visible'))}
+                onBlur={() => setFocused(false)}
+                className={`scanner-button ${cell} fixed z-[80] top-3 right-3 md:top-5 md:right-5 !px-4 border !transition-opacity !duration-500 ${hidden ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+                style={{ ...off, borderColor: theme.infil }}
+            >
+                <span className="hidden md:inline opacity-60">R</span>Randomize
+            </button>
             <div
                 onFocus={(e) => setFocused(e.target.matches(':focus-visible'))}
                 onBlur={() => setFocused(false)}

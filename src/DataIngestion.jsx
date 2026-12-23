@@ -158,8 +158,11 @@ const extractPaletteFromImage = (img, callback) => {
     }
 };
 
-const generateRandomNeonTheme = () => {
-    const randomHue1 = Math.random();
+let lastHue = 0.115; // the stock amber
+export const generateRandomNeonTheme = () => {
+    // At least a sixth of the color wheel away from the last one, so every press is a clear change.
+    const randomHue1 = (lastHue + 1 / 6 + Math.random() * 2 / 3) % 1.0;
+    lastHue = randomHue1;
     const randomHue2 = (randomHue1 + 0.3 + Math.random() * 0.4) % 1.0;
 
     const hue2rgb = (p, q, t) => {
@@ -179,6 +182,9 @@ const generateRandomNeonTheme = () => {
         let r = hue2rgb(p, q, h + 1 / 3);
         let g = hue2rgb(p, q, h);
         let b = hue2rgb(p, q, h - 1 / 3);
+        // Blues and purples come out much darker than the rest, so they are lightened until text in them is easy to read.
+        const linear = (c) => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        if (0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b) < 0.21) return neonFromHue(h, minLuma + 0.02);
         const toHex = (c) => {
             const hexStr = Math.round(c * 255).toString(16).toUpperCase();
             return hexStr.length === 1 ? "0" + hexStr : hexStr;
