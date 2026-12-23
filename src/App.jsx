@@ -1087,15 +1087,18 @@ function Home({ uiVisible, setUiVisible }) {
         <div ref={sidebarRef} onScroll={handleSidebarScroll} className={`flex flex-col gap-2 md:gap-3 transition-all duration-1000 ease-in-out pointer-events-auto w-full xl:h-full xl:min-h-0 xl:overflow-y-auto overflow-x-hidden custom-scrollbar pb-2 xl:pb-0 ${uiVisible ? 'translate-y-0' : 'invisible pointer-events-none translate-y-4'} ${sidebarScrollbarVisible ? 'scrollbar-visible' : ''}`}>
 
           <TerminalPanel title="OPERATIVE DATA" flexClass={`shrink-0 transition-all duration-700 ease-in-out ${uiVisible ? 'delay-0 opacity-100 translate-x-0' : 'delay-[400ms] opacity-0 translate-x-8'}`}>
-            <div className="flex flex-col gap-1.5 leading-tight">
-              <span className="text-[clamp(16px,5.5vw,22px)] font-bold leading-none text-white whitespace-nowrap">Giancarlo Renzi <span className="text-infil">/</span> Raido</span>
+            {/* The location line sets the width of this block, and the name is sized to fill it exactly. */}
+            <div className="flex flex-col gap-1.5 leading-tight w-fit">
+              <div className="[container-type:inline-size] mb-1">
+                <span className="block font-orbitron font-black uppercase leading-none text-white whitespace-nowrap text-[9.45cqw]">Giancarlo Renzi</span>
+              </div>
               <span className="text-[clamp(13px,3.9vw,15px)] md:text-[16px]">Brand designer and art director</span>
-              <span className="flex items-center gap-2 text-[clamp(11.5px,3.4vw,13px)] md:text-[14px]">
+              <span className="flex items-center gap-2 whitespace-nowrap text-[clamp(10px,calc((100vw-100px)/21.6),13px)] md:text-[14px]">
                 <img src="/Flag_of_Costa_Rica.svg" alt="" className="w-4 h-[10px] shrink-0" />
                 From Costa Rica, based in Albany, NY
               </span>
             </div>
-            <span className="mt-5 flex items-center gap-2 leading-tight text-[clamp(11.5px,3.4vw,13px)] md:text-[14px]" style={{ color: 'var(--theme-infil-alt)' }}>
+            <span className="mt-5 flex items-center gap-2 leading-tight text-[clamp(10px,calc((100vw-100px)/21.6),13px)] md:text-[14px]" style={{ color: 'var(--theme-infil-alt)' }}>
               <span className="w-2 h-2 shrink-0 animate-pulse" style={{ backgroundColor: 'var(--theme-infil-alt)' }}></span>
               Open to full-time and freelance work
             </span>
