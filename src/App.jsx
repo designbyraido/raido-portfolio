@@ -1071,12 +1071,14 @@ function Home({ uiVisible, setUiVisible }) {
     };
     // Not the keyboard: steering with keys keeps the screen clear.
     window.addEventListener('mousemove', handleActivity);
+    window.addEventListener('mousedown', handleActivity);
     window.addEventListener('touchstart', handleActivity, { passive: true });
     window.addEventListener('touchmove', handleActivity, { passive: true });
     timeoutId = setTimeout(() => setIsMouseIdle(true), wait);
 
     return () => {
       window.removeEventListener('mousemove', handleActivity);
+      window.removeEventListener('mousedown', handleActivity);
       window.removeEventListener('touchstart', handleActivity);
       window.removeEventListener('touchmove', handleActivity);
       clearTimeout(timeoutId);
