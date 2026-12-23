@@ -6,10 +6,12 @@
 <meta name="description" content="Electronic press kit for Raido (Giancarlo Renzi), Costa Rican producer and DJ based in Albany and Troy, NY. Bio, sets, releases, shows, press and booking.">
 <meta property="og:title" content="Raido / Electronic press kit 2026">
 <meta property="og:description" content="Electronic press kit for Raido (Giancarlo Renzi), Costa Rican producer and DJ based in Albany and Troy, NY. Bio, sets, releases, shows, press and booking.">
-<meta property="og:image" content="https://designbyraido.com/epk/img/portrait.jpg">
+<meta property="og:image" content="https://designbyraido.com/epk/img/share.jpg">
 <meta property="og:url" content="https://designbyraido.com/epk/">
 <meta property="og:type" content="website">
-<meta name="twitter:card" content="summary">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#090A0C">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%203000%203000%22%3E%3Crect%20width%3D%223000%22%20height%3D%223000%22%20fill%3D%22%23090A0C%22/%3E%3Cg%20transform%3D%22translate%28300%20300%29%20scale%28.8%29%22%3E%3Cpath%20fill%3D%22%23FFB000%22%20d%3D%22M2768.1%2C31.03H231.9v2937.95h297.04V608.74l1849.61%2C2360.23h379.66l-1145.47-1452.49L2768.1%2C31.03ZM2171.29%2C318.64l-481.5%2C620.2-487.67-618.99%2C969.17-1.21ZM1425.79%2C1273.08L678.68%2C317.89h154.94l668.49%2C858.24-76.32%2C96.95Z%22/%3E%3C/g%3E%3C/svg%3E">
 <title>Raido EPK 2026</title>
@@ -362,6 +364,91 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
 @media (max-width: 1080px) { .v1-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .v1-grid .facts { grid-column: 1 / -1; } }
 @media (max-width: 640px) { .v1-grid { grid-template-columns: minmax(0, 1fr); } }
 
+/* ---------- December 2026 pass: no divider lines, sticky header, previews, folded sections ---------- */
+html { scroll-padding-top: 84px; }
+section[id], [id="listen"] { scroll-margin-top: 0; }
+.sec { border-top: 0; margin-top: 6rem; padding-top: 0; }
+.sec.first { margin-top: 0; }
+.facts { border: 0; padding: 0; }
+.bio-head, .rel-head, .city h3, .shows li, .trk td, .coverage, .coverage li, .kit, .net-grid > div, .quotes blockquote { border-top: 0; border-bottom: 0; }
+.quotes blockquote { padding-top: 0; }
+.rel-head, .city h3 { padding-bottom: .3rem; }
+.trk td { padding: 6px 0; } .shows li { padding: 7px 0; } .coverage li { padding: 5px 0; }
+.shows li.res { padding: 10px; border-left: 0; margin: 8px 0 6px; }
+.card .cap { border-top: 0; font-size: 12.5px; }
+.mix img { border-right: 0; }
+.roles { font-size: 13px; }
+.head { position: sticky; top: 0; z-index: 20; }
+.nav a.solid, .qb.solid { background: var(--c); color: var(--void); }
+.nav a { min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.quick { display: none; }
+@media (min-width: 980px) { .nav { grid-template-columns: repeat(9, minmax(0, 1fr)); } }
+@media (max-width: 979px) {
+  .quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .qb { min-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--c); background: var(--void); color: var(--c); font: 700 13px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; text-decoration: none; cursor: pointer; border-radius: 0; padding: 0; }
+  .qb[aria-expanded="true"] { background: var(--c); color: var(--void); }
+  .nav { display: none; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .nav.open { display: grid; }
+  .nav a { font-size: 13px; letter-spacing: .04em; } .nav a[href="#listen"], .nav a.solid { display: none; }
+  .head-main { gap: 6px; justify-content: flex-start; }
+  .head-logo { align-items: flex-start; } .head-logo svg { height: 44px; }
+}
+.hud-btn { min-height: 44px; padding: 0 14px; font-size: 13px; letter-spacing: .08em; }
+.cb > span { min-height: 44px; }
+.netlinks { gap: 0 20px; } .netlinks a { min-height: 44px; display: inline-flex; align-items: center; }
+.netlinks a:hover { background: none; color: var(--c); text-decoration: underline; }
+.v1-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "por mid lis" "por lnk lis" "por lnk fac"; grid-template-rows: auto auto 1fr; gap: 1.75rem 2.25rem; }
+.v1-mid { grid-area: mid; } .portrait { grid-area: por; max-width: none; } .listen { grid-area: lis; } .v1-grid .facts { grid-area: fac; } .v1-grid .netlinks { grid-area: lnk; align-content: start; }
+@media (max-width: 1180px) { .v1-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "mid lis" "lnk lis" "por fac"; grid-template-rows: auto; } .v1-grid .facts { grid-column: auto; } }
+@media (max-width: 760px) { .v1-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "mid" "lis" "lnk" "por" "fac"; } .v1 .scan-box { margin-bottom: 1.25rem; } .inner { padding-top: 16px; } .v1-mid { gap: 1rem; } .names { display: none; } .v1-mid .cb:not(.red) { display: none; } .scan-lab { font-size: 11px; letter-spacing: .02em; white-space: nowrap; } }
+.v1 .scan-box { height: clamp(200px, 25vw, 380px); }
+.names { font-size: 13px; }
+.listen { background: var(--c-t); padding: 14px 14px 12px; min-width: 0; }
+.li-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; margin-bottom: 8px; }
+.li-head h2 { font: 700 15px/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--c); }
+.li-head span, .li-note { font: 400 13px/1.5 var(--f-mono); color: var(--cap); }
+.li-note a { display: inline-block; padding: 4px 0; }
+.trs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.pv { display: grid; grid-template-columns: 48px auto minmax(0, 1fr) 48px; gap: 10px; align-items: center; background: var(--void); }
+.pl { width: 48px; height: 52px; border: 0; background: var(--c); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.pl svg { width: 16px; height: 16px; fill: var(--void); } .i-stop { display: none; } .pv.on .i-play { display: none; } .pv.on .i-stop { display: inline; }
+.pv.on .pl { background: var(--eco); }
+.ti { width: 9.2rem; } @media (max-width: 1300px) { .ti { width: 8.4rem; } }
+.ti b { display: block; white-space: nowrap; font: 600 15.5px/1.25 var(--f-body); } .tm { white-space: nowrap; font: 400 12.5px/1.3 var(--f-mono); color: var(--cap); font-variant-numeric: tabular-nums; }
+.wv { position: relative; height: 40px; }
+.bc { min-height: 52px; display: flex; align-items: center; justify-content: center; font: 700 13px/1 var(--f-mono); color: var(--c); text-decoration: none; } .bc:hover { background: var(--c); color: var(--void); }
+.bars { position: absolute; inset: 0; display: flex; align-items: center; gap: 1px; } .bars i { flex: 1; background: #5b5648; min-height: 2px; } .bars i.p { background: var(--c); } .pv.on .bars i.p { background: var(--eco); }
+.wv input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wv:focus-within { outline: 2px solid var(--c); outline-offset: 2px; }
+.bios { max-width: 42rem; } @media (min-width: 1024px) { .bios { grid-template-columns: minmax(0, 1fr); } }
+.folds { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 1.5rem; } .folds .fold { margin-top: 0; }
+.pull { border-left: 0; padding: 0; }
+.bio-head { margin-bottom: .6rem; padding-bottom: 0; } .bio-head .lab { font-size: 13px; letter-spacing: .08em; }
+.fold { margin-top: 2rem; } .fold summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; background: var(--c-t); color: var(--c); font: 700 13.5px/1.3 var(--f-mono); } .fold summary::-webkit-details-marker { display: none; }
+.fold summary::before { content: "+"; display: inline-block; width: 1.4em; font-size: 17px; } .fold[open] summary::before { content: "\2212"; } .fold summary:hover { background: var(--c); color: var(--void); }
+.fold-in { padding-top: 1.4rem; display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+.ohm-main .fold { margin-top: 0; }
+.rels { padding-top: 1.2rem; max-width: 62rem; }
+.rels li { display: grid; grid-template-columns: 3.6em minmax(0, 1fr) minmax(0, 15rem); gap: 2px 14px; padding: 8px 0; font: 400 15px/1.5 var(--f-body); }
+.rels .y { font: 400 14px/1.6 var(--f-mono); color: var(--c); } .rels b { font-weight: 600; } .rels div span { display: block; color: var(--muted); font-size: 14px; } .rels .lb { color: var(--cap); }
+@media (max-width: 640px) { .rels li { grid-template-columns: 3.4em minmax(0, 1fr); } .rels .lb { grid-column: 2; font-size: 14px; } .rels .lb:empty { display: none; } }
+.sets { grid-template-columns: minmax(0, 1fr); max-width: 56rem; } .scale { gap: 18px; }
+.s-name { font: 400 14px/1.5 var(--f-body); letter-spacing: 0; text-transform: none; color: var(--cap); } .s-name b { display: block; font-weight: 600; font-size: 17px; color: var(--text); }
+.setup { font: 400 16px/1.6 var(--f-body); } .setup b { font-weight: 600; margin-right: .5em; }
+.email { text-decoration: none; } .kit { padding: .4rem 0 1rem; }
+.net-grid > div { padding: 4px 0; gap: 0; } .net-grid a { min-height: 40px; display: inline-flex; align-items: center; } .net-grid .k { font-size: 13px; letter-spacing: .06em; }
+.li-note a, .foot a { display: inline-flex; align-items: center; min-height: 40px; padding: 0; }
+.card .cap b a, .rel-head h3 a { display: inline-block; padding: 9px 0; }
+@media (max-width: 400px) { .scan-lab { display: none; } .pv { grid-template-columns: 48px minmax(0, 1fr) 48px; } .wv { display: none; } }
+@media (max-width: 979px) { .nav a[href="#press"] { grid-column: 1 / -1; } }
+@media (max-width: 760px) {
+  .sec { margin-top: 4.25rem; } .sh { margin-bottom: 1.4rem; gap: .5rem; }
+  .cities { gap: 2rem; margin-bottom: 2rem; }
+  .masonry, .ohm-grid { columns: auto; display: grid; grid-auto-flow: column; grid-auto-columns: 62%; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 8px; scroll-snap-type: x proximity; scroll-padding-left: 16px; }
+  .masonry .card, .ohm-grid .card { margin: 0; scroll-snap-align: start; } .masonry img, .ohm-grid img, .ohm-grid video { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
+  .quotes { gap: 1.8rem; } .eco-grid, .ohm { gap: 2rem; } .kit .cb, .kit .k { width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .ticker-track { animation: none; }
@@ -378,7 +465,13 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
 
   <header class="head">
     <div class="head-main">
-      <nav class="nav" aria-label="Sections">
+      <div class="quick">
+        <button class="qb" type="button" id="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+        <a class="qb" href="#listen">Listen</a>
+        <a class="qb solid" href="#contact">Booking</a>
+      </div>
+      <nav class="nav" id="nav" aria-label="Sections">
+        <a href="#listen">Listen</a>
         <a href="#bio">Bio</a>
         <a href="#sets">Sets</a>
         <a href="#eco-tek">Eco-Tek</a>
@@ -386,7 +479,7 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
         <a href="#live">Live</a>
         <a href="#ohm">OHM</a>
         <a href="#press">Press</a>
-        <a href="#contact">Contact</a>
+        <a class="solid" href="#contact">Booking</a>
       </nav>
     </div>
     <a class="head-logo" href="https://designbyraido.com" target="_blank" rel="noopener" aria-label="Design portfolio, designbyraido.com">
@@ -402,10 +495,6 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
   </div>
 
   <main class="panel">
-    <div class="panel-bar">
-      <span class="tag">[ Press kit // 2026 ]</span>
-      <a class="hud-btn" href="#contact">[ Booking ]</a>
-    </div>
     <div class="inner">
 
       <section class="sec first v1" aria-labelledby="name">
@@ -418,33 +507,40 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
           <h1 class="wordmark" id="name"><svg aria-hidden="true" focusable="false"><use href="#r-mark"/></svg><span>Raido</span></h1>
         </div>
         <div class="v1-grid">
-        <figure class="card portrait">
-          <img src="img/portrait.jpg" alt="Black and white portrait of Giancarlo Renzi in profile" width="1000" height="1000" loading="lazy">
-          <figcaption class="cap">Photo: Giancarlo Renzi / 2025</figcaption>
-        </figure>
           <div class="v1-mid">
             <p class="lede">Costa Rican producer and DJ based in Albany, New York. Resident at Relay, OHM's techno nights in Troy. Dub/deep techno, percussion-heavy techno, hard drum and Latintek.</p>
             <p class="names">Giancarlo Renzi Yglesias<br>San José, Costa Rica / Albany and Troy, NY</p>
-            <div class="netlinks">
-            <a href="https://raidosounds.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a><span class="sep"></span>
-            <a href="https://subvert.fm/raido" target="_blank" rel="noopener">Subvert</a><span class="sep"></span>
-            <a href="https://ra.co/dj/raido" target="_blank" rel="noopener">RA</a><span class="sep"></span>
-            <a href="https://instagram.com/raidosounds" target="_blank" rel="noopener">Instagram</a><span class="sep"></span>
+            <div class="cb-row">
+              <a class="cb" href="#contact"><span>[ Booking ]</span></a>
+              <a class="cb red" href="https://www.youtube.com/watch?v=dPQfmC1qyjQ&amp;t=2032s" target="_blank" rel="noopener"><span>[ Watch a set ]</span></a>
+            </div>
+          </div>
+          <div class="listen" id="listen">
+            <div class="li-head"><h2>Listen</h2><span>45-second previews</span></div>
+            <ul class="trs">
+              <li class="pv" data-id="empire-plaza"><button class="pl" type="button" aria-label="Play Empire Plaza"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="i-play" d="M2 0 L12 6 L2 12 Z"/><path class="i-stop" d="M1 0h4v12H1zM7 0h4v12H7z"/></svg></button><div class="ti"><b>Empire Plaza</b><span class="tm" data-info="OHM, 2026">OHM, 2026</span></div><div class="wv"><div class="bars" aria-hidden="true"><i style="height:99%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:77%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:33%"></i></div><input type="range" min="0" max="45" step="0.1" value="0" aria-label="Position in Empire Plaza"></div><a class="bc" href="https://ohm518.bandcamp.com/album/regional-resonance" target="_blank" rel="noopener" aria-label="Empire Plaza on Bandcamp">Buy</a></li>
+              <li class="pv" data-id="lvr"><button class="pl" type="button" aria-label="Play LVR"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="i-play" d="M2 0 L12 6 L2 12 Z"/><path class="i-stop" d="M1 0h4v12H1zM7 0h4v12H7z"/></svg></button><div class="ti"><b>LVR</b><span class="tm" data-info="Single, 2026">Single, 2026</span></div><div class="wv"><div class="bars" aria-hidden="true"><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:77%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:77%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:55%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:77%"></i><i style="height:33%"></i></div><input type="range" min="0" max="45" step="0.1" value="0" aria-label="Position in LVR"></div><a class="bc" href="https://raidosounds.bandcamp.com/track/lvr" target="_blank" rel="noopener" aria-label="LVR on Bandcamp">Buy</a></li>
+              <li class="pv" data-id="black-fire"><button class="pl" type="button" aria-label="Play Black Fire"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="i-play" d="M2 0 L12 6 L2 12 Z"/><path class="i-stop" d="M1 0h4v12H1zM7 0h4v12H7z"/></svg></button><div class="ti"><b>Black Fire</b><span class="tm" data-info="With Tydunn, 2026">With Tydunn, 2026</span></div><div class="wv"><div class="bars" aria-hidden="true"><i style="height:77%"></i><i style="height:77%"></i><i style="height:77%"></i><i style="height:77%"></i><i style="height:77%"></i><i style="height:77%"></i><i style="height:77%"></i><i style="height:77%"></i><i style="height:77%"></i><i style="height:77%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:77%"></i><i style="height:33%"></i></div><input type="range" min="0" max="45" step="0.1" value="0" aria-label="Position in Black Fire"></div><a class="bc" href="https://raidosounds.bandcamp.com/track/black-fire" target="_blank" rel="noopener" aria-label="Black Fire on Bandcamp">Buy</a></li>
+              <li class="pv" data-id="sol-dos"><button class="pl" type="button" aria-label="Play Sol Dos"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="i-play" d="M2 0 L12 6 L2 12 Z"/><path class="i-stop" d="M1 0h4v12H1zM7 0h4v12H7z"/></svg></button><div class="ti"><b>Sol Dos</b><span class="tm" data-info="Black Fire EP">Black Fire EP</span></div><div class="wv"><div class="bars" aria-hidden="true"><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:99%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:88%"></i><i style="height:33%"></i></div><input type="range" min="0" max="45" step="0.1" value="0" aria-label="Position in Sol Dos"></div><a class="bc" href="https://raidosounds.bandcamp.com/track/sol-dos" target="_blank" rel="noopener" aria-label="Sol Dos on Bandcamp">Buy</a></li>
+            </ul>
+            <p class="li-note">Labels: write to <a href="mailto:raidosounds@gmail.com">raidosounds@gmail.com</a> to hear unreleased music.</p>
+          </div>
+          <div class="netlinks">
+            <a href="https://raidosounds.bandcamp.com" target="_blank" rel="noopener">Bandcamp</a>
+            <a href="https://subvert.fm/raido" target="_blank" rel="noopener">Subvert</a>
+            <a href="https://ra.co/dj/raido" target="_blank" rel="noopener">RA</a>
+            <a href="https://instagram.com/raidosounds" target="_blank" rel="noopener">Instagram</a>
             <a href="https://designbyraido.com" target="_blank" rel="noopener">Design work</a>
           </div>
-            <div class="cb-row">
-            <a class="cb" href="#contact"><span>[ Booking ]</span></a>
-            <a class="cb red" href="https://www.youtube.com/watch?v=dPQfmC1qyjQ&amp;t=2032s" target="_blank" rel="noopener"><span>[ Watch a set ]</span></a>
-          </div>
-          </div>
+          <figure class="card portrait">
+            <img src="img/portrait.jpg" alt="Black and white portrait of Giancarlo Renzi in profile" width="1000" height="1000">
+            <figcaption class="cap">Photo: Giancarlo Renzi / 2025</figcaption>
+          </figure>
           <dl class="facts">
             <dt>Sound</dt><dd>Eco-Tek: natural field recordings over raw, fast club rhythms</dd>
-            <dt>120-135 BPM</dt><dd>Dub/Deep Techno set</dd>
-            <dt>130-150 BPM</dt><dd>Percussion-Heavy Techno set</dd>
-            <dt>130-160 BPM</dt><dd>Hard Drum &amp; Latintek set</dd>
-            <dt>Resident</dt><dd>Relay at OHM, Troy, NY</dd>
             <dt>Labels</dt><dd>Body Method, Pollen Music, TMPL, ETA45MINS</dd>
             <dt>Latest</dt><dd>Empire Plaza, on OHM's Regional Resonance (Nov 2026)</dd>
+            <dt>Set-up</dt><dd>CDJ-2000NXS2 or newer, or Traktor gear</dd>
           </dl>
         </div>
       </section>
@@ -452,24 +548,34 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
       <section class="sec" id="bio" aria-labelledby="bio-h">
         <div class="sh">
           <h2 id="bio-h">Bio</h2>
-          <ul class="roles"><li>Short and long versions</li><li>Free to reprint</li></ul>
+          <ul class="roles"><li>Free to reprint</li></ul>
         </div>
         <div class="bios">
           <div>
-            <div class="bio-head"><span class="lab">Short bio <span>/ 100 words</span></span><button class="hud-btn" type="button" id="copy-bio-short" data-copy="bio-short">[ Copy ]</button></div>
-            <div class="prose" id="bio-short">
-              <p>Raido is the project of Giancarlo Renzi, a Costa Rican producer, DJ and designer based in Albany, New York, where he is art director of the nonprofit OHM and a resident DJ at its Relay techno nights in Troy. His current sound, Eco-Tek, pairs natural field recordings from Costa Rica with fast, percussion-led club rhythms, moving through techno, gqom, breaks and hard drum. As a DJ he plays three kinds of sets: dub/deep techno, percussion-heavy techno, and hard drum and Latintek. Recent releases are out on Body Method (Boston), Pollen Music (Lisbon), TMPL (Costa Rica) and ETA45MINS (Salt Lake City).</p>
-            </div>
+            <div class="bio-head"><span class="lab">Short bio <span>/ 102 words</span></span><button class="hud-btn" type="button" id="copy-bio-short" data-copy="bio-short">[ Copy ]</button></div>
+            <div class="prose" id="bio-short"><p>Raido is the project of Giancarlo Renzi, a Costa Rican producer, DJ and designer based in Albany, New York, where he is co-founder and art director of the nonprofit OHM and a resident DJ at its Relay techno nights in Troy. His current sound, Eco-Tek, pairs natural field recordings from Costa Rica with fast, percussion-led club rhythms, moving through techno, gqom, breaks and hard drum. As a DJ he plays three kinds of sets: dub/deep techno, percussion-heavy techno, and hard drum and Latintek. Recent releases are out on Body Method (Boston), Pollen Music (Lisbon), TMPL (Costa Rica) and ETA45MINS (Salt Lake City).</p></div>
           </div>
-          <div>
-            <div class="bio-head"><span class="lab">Long bio <span>/ 462 words</span></span><button class="hud-btn" type="button" id="copy-bio-long" data-copy="bio-long">[ Copy ]</button></div>
+        </div>
+        <div class="folds">
+        <details class="fold" lang="es">
+          <summary><span>Bio en español</span></summary>
+          <div class="fold-in">
+            <div class="prose" id="bio-es"><p>Raido es el proyecto de Giancarlo Renzi, productor, DJ y diseñador costarricense radicado en Albany, Nueva York, donde es cofundador y director de arte de la organización sin fines de lucro OHM y DJ residente en Relay, sus noches de techno en Troy. Su sonido actual, Eco-Tek, combina grabaciones de campo con ritmos de club rápidos y guiados por la percusión, entre techno, gqom, breaks y hard drum. Como DJ toca tres tipos de set: dub/deep techno, percussion-heavy techno, y hard drum y Latintek. Sus lanzamientos recientes salieron en Body Method (Boston), Pollen Music (Lisboa), TMPL (Costa Rica) y ETA45MINS (Salt Lake City).</p></div>
+            <button class="hud-btn" type="button" id="copy-bio-es" data-copy="bio-es">[ Copiar ]</button>
+          </div>
+        </details>
+        <details class="fold">
+          <summary><span>Read the long bio</span></summary>
+          <div class="fold-in">
             <div class="prose" id="bio-long">
               <p>Raido is the music project of Giancarlo Renzi, a Costa Rican producer, DJ, mastering engineer and designer now based in Albany, New York. Renzi started as a drummer and moved into DJing and production around 2009, playing grime, drum and bass and dubstep in bars around San José. In 2012 he was part of Source, a local collective that brought bass music and a strong visual side to Costa Rican stages. He started the Raido project in 2013.</p>
               <p>His early records leaned toward hip hop, downtempo and textured electronic beats. The first Raido EP, Meant to Be (2014, Top Cats and NWLA), featured Jesse Baez, and two albums followed in 2015, Aware Pt. 1 and Jera. That period brought shows at Festival NRMAL Costa Rica and the Festival Internacional de las Artes in San José, and at Festival Ceremonia and the Antes del Antes showcase in Mexico City. While living in Barcelona, he made Automatic//Manual, a series of six EPs built from modular loops and structured compositions.</p>
               <p>Since 2024 his focus has been Eco-Tek, a sound built around natural field recordings such as rustling leaves and insect calls. The tracks are functional and driven by percussion, with isolated kicks and heavy drums, and they move between techno, gqom, breaks and hard drum. Eco-Tek [BMR-002] came out on Boston's Body Method in 2025 and includes Mountain Fires, a track with Durban gqom producer Emo Kid. Other recent releases include Devastation Sounds on Lisbon's Pollen Music, Dare to Chase on the Costa Rican collective TMPL, the Black Fire EP with Tydunn, and Empire Plaza on OHM's compilation Regional Resonance. For That's Hot, on the ETA45MINS compilation RavePro, he worked with only six tracks in the DAW, the limit every artist on the record shared.</p>
               <p>Renzi holds a B.S. in Industrial Design from Universidad Veritas in Costa Rica and an M.S. in Product Design and Development from ELISAVA in Barcelona, and his music follows the same approach as his design work: direct, functional and industrial, with no extra ornament. He is co-founder and art director of OHM, a grassroots nonprofit for electronic music and digital arts in New York's Capital Region, and has led its brand since the first concepts: the wordmark, event key art and flyers, social campaigns, motion promos, merch and the spatial design of its 120-capacity venue in Troy, which opened in October 2026. Metroland Now featured OHM in its Nonprofit Spotlight that November. He is also a resident DJ at Relay, OHM's techno and breaks night, and plays three kinds of DJ sets: dub/deep techno, percussion-heavy techno, and hard drum and Latintek. Alongside the music, he designs all Raido artwork, builds real-time 3D audio visualizers for live techno events with C++, openFrameworks and GLSL, and keeps a design portfolio at designbyraido.com.</p>
             </div>
+            <button class="hud-btn" type="button" id="copy-bio-long" data-copy="bio-long">[ Copy long bio ]</button>
           </div>
+        </details>
         </div>
       </section>
 
@@ -479,18 +585,14 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
           <ul class="roles"><li>Three DJ set types</li><li>120 to 160 BPM</li></ul>
         </div>
         <div class="sets">
-          <dl class="facts">
-            <dt>120-135 BPM</dt><dd><b>Dub/Deep Techno</b><span class="sub">Dub techno, deep techno</span></dd>
-            <dt>130-150 BPM</dt><dd><b>Percussion-Heavy Techno</b><span class="sub">Techno, Eco-Tek originals</span></dd>
-            <dt>130-160 BPM</dt><dd><b>Hard Drum &amp; Latintek</b><span class="sub">Gqom, baile funk, Latin club and dembow, breaks, hard drum, Eco-Tek originals</span></dd>
-          </dl>
           <div class="scale" role="img" aria-label="BPM ranges: Dub/Deep Techno 120 to 135, Percussion-Heavy Techno 130 to 150, Hard Drum and Latintek 130 to 160. The last two include Eco-Tek originals.">
-            <div class="s-row"><span class="s-name">Dub/Deep Techno</span><div class="track"><span class="bar" style="left:10%;width:30%">120-135</span></div></div>
-            <div class="s-row"><span class="s-name">Percussion-Heavy Techno</span><div class="track"><span class="bar eco" style="left:30%;width:40%">130-150</span></div></div>
-            <div class="s-row"><span class="s-name">Hard Drum &amp; Latintek</span><div class="track"><span class="bar eco" style="left:30%;width:60%">130-160</span></div></div>
+            <div class="s-row"><span class="s-name"><b>Dub/Deep Techno</b><span>Dub techno, deep techno</span></span><div class="track"><span class="bar" style="left:10%;width:30%">120-135</span></div></div>
+            <div class="s-row"><span class="s-name"><b>Percussion-Heavy Techno</b><span>Techno, Eco-Tek originals</span></span><div class="track"><span class="bar eco" style="left:30%;width:40%">130-150</span></div></div>
+            <div class="s-row"><span class="s-name"><b>Hard Drum &amp; Latintek</b><span>Gqom, baile funk, Latin club and dembow, breaks, hard drum, Eco-Tek originals</span></span><div class="track"><span class="bar eco" style="left:30%;width:60%">130-160</span></div></div>
             <div class="s-row" aria-hidden="true"><div class="track ticks"><span style="left:10%">120</span><span style="left:30%">130</span><span style="left:50%">140</span><span style="left:70%">150</span><span style="left:90%">160</span></div></div>
             <p class="legend"><i></i>Includes Eco-Tek originals</p>
           </div>
+        <p class="setup"><b>Set-up</b> CDJ-2000NXS2 or newer, or Traktor gear.</p>
         </div>
         <a class="watch" href="https://www.youtube.com/watch?v=dPQfmC1qyjQ&amp;t=2032s" target="_blank" rel="noopener">
           <span class="watch-play" aria-hidden="true"><svg viewBox="0 0 10 12"><path d="M0 0 L10 6 L0 12 Z"/></svg></span>
@@ -511,7 +613,6 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
         <div class="eco-grid">
           <div class="prose">
             <p>Eco-Tek is Renzi's name for a club sound built from natural field recordings. Leaves, insects and other sounds recorded in the Costa Rican mountains sit on top of raw, fast rhythms with isolated kicks and dense percussion. Eco-Tek tracks run through the Percussion-Heavy Techno and Hard Drum &amp; Latintek sets.</p>
-            <p>The approach comes from industrial design. The music and the design work follow the same rules: direct, functional and brutalist, with no ornament that does not do a job.</p>
           </div>
           <div>
             <div class="rel-head">
@@ -552,20 +653,20 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
         </div>
         <div class="grid-3">
           <figure class="card">
-            <img src="img/regional-resonance.jpg" alt="Regional Resonance compilation cover: a spectrum sphere bursting with colored lines" loading="lazy" width="900" height="900">
-            <figcaption class="cap"><b>Empire Plaza</b>On Regional Resonance, OHM / Nov 2026</figcaption>
+            <a href="https://ohm518.bandcamp.com/album/regional-resonance" target="_blank" rel="noopener"><img src="img/regional-resonance.jpg" alt="Regional Resonance compilation cover: a spectrum sphere bursting with colored lines" loading="lazy" width="900" height="900"></a>
+            <figcaption class="cap"><b><a href="https://ohm518.bandcamp.com/album/regional-resonance" target="_blank" rel="noopener">Empire Plaza</a></b>On Regional Resonance, OHM / Nov 2026</figcaption>
           </figure>
           <figure class="card">
             <a href="https://raidosounds.bandcamp.com/album/black-fire-ep" target="_blank" rel="noopener"><img src="img/black-fire.jpg" alt="Black Fire EP cover: chrome lettering over a black and white sculpture" loading="lazy" width="900" height="900"></a>
             <figcaption class="cap"><b><a href="https://raidosounds.bandcamp.com/album/black-fire-ep" target="_blank" rel="noopener">Black Fire EP</a></b>With Tydunn / Jan 2026</figcaption>
           </figure>
           <figure class="card">
-            <video src="video/roiju-2025.mp4" poster="img/eco-tek-poster.jpg" controls playsinline preload="none" width="720" height="720" aria-label="Eco-Tek BMR-002 record label animation, with sound"></video>
-            <figcaption class="cap"><b><a href="https://raidosounds.bandcamp.com/album/eco-tek-bmr-002" target="_blank" rel="noopener">Eco-Tek [BMR-002]</a></b>Body Method, Boston / Apr 2025</figcaption>
-          </figure>
-          <figure class="card">
             <video src="video/eta45-2025.mp4" poster="img/ravepro-poster.jpg" controls playsinline preload="none" width="720" height="720" aria-label="RavePro ETA 20 compilation promo clip, with sound"></video>
             <figcaption class="cap"><b><a href="https://eta45mins.bandcamp.com/album/ravepro-eta-20" target="_blank" rel="noopener">That's Hot, on RavePro [ETA 20]</a></b>ETA45MINS, Salt Lake City / Nov 2025</figcaption>
+          </figure>
+          <figure class="card">
+            <video src="video/roiju-2025.mp4" poster="img/eco-tek-poster.jpg" controls playsinline preload="none" width="720" height="720" aria-label="Eco-Tek BMR-002 record label animation, with sound"></video>
+            <figcaption class="cap"><b><a href="https://raidosounds.bandcamp.com/album/eco-tek-bmr-002" target="_blank" rel="noopener">Eco-Tek [BMR-002]</a></b>Body Method, Boston / Apr 2025</figcaption>
           </figure>
           <figure class="card">
             <a href="https://pollenmusica.bandcamp.com/album/devastation-sounds" target="_blank" rel="noopener"><img src="img/devastation-sounds.jpg" alt="Devastation Sounds cover: translucent liquid form" loading="lazy" width="900" height="900"></a>
@@ -577,29 +678,27 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
           </figure>
         </div>
 
-        <div class="disc-wrap">
-          <table class="disc">
-            <thead><tr><th>Year</th><th>Release</th><th>Label</th></tr></thead>
-            <tbody>
-              <tr><td>2026</td><td><b>Empire Plaza</b><span>On Regional Resonance: Sounds from Upstate New York (November)</span></td><td>OHM</td></tr>
-              <tr><td>2026</td><td><b>LVR</b><span>Single</span></td><td>Self-released</td></tr>
-              <tr><td>2026</td><td><b>CULO // SHAKER</b></td><td>Self-released</td></tr>
-              <tr><td>2026</td><td><b>Black Fire EP</b><span>Black Fire with Tydunn, Sol Dos</span></td><td>Self-released</td></tr>
-              <tr><td>2025</td><td><b>That's Hot</b><span>On RavePro [ETA 20], built with only six tracks in the DAW</span></td><td>ETA45MINS, Salt Lake City</td></tr>
-              <tr><td>2025</td><td><b>Emo Kid, Speed Limit (Eco-Tek Remix)</b></td><td>Self-released</td></tr>
-              <tr><td>2025</td><td><b>Eco-Tek [BMR-002]</b><span>Includes Mountain Fires with Emo Kid</span></td><td>Body Method, Boston</td></tr>
-              <tr class="era"><td>2025</td><td><b>Intro to Eco-Tek</b><span>Includes Vulcano with Ovsicori</span></td><td>Self-released</td></tr>
-              <tr><td>2024</td><td><b>Devastation Sounds [P003]</b><span>Gqomtico, Druchii, Edge, Jungle Wars</span></td><td>Pollen Music, Lisbon</td></tr>
-              <tr><td>2024</td><td><b>Dare to Chase EP</b><span>Stone 2, Glimpses, Dare to Chase</span></td><td>TMPL, Costa Rica</td></tr>
-              <tr><td>2022</td><td><b>Leaving the Tropics</b></td><td>Self-released</td></tr>
-              <tr class="era"><td>2022</td><td><b>Coastal Erosion EP</b></td><td>Self-released</td></tr>
-              <tr><td>2017</td><td><b>Automatic // Manual</b><span>Six EPs made in Barcelona</span></td><td>Self-released</td></tr>
-              <tr><td>2015</td><td><b>Jera</b><span>LP</span></td><td></td></tr>
-              <tr><td>2015</td><td><b>Aware Pt. 1</b><span>LP with Jesse Baez, Felipe Pérez (424) and Lilac</span></td><td></td></tr>
-              <tr><td>2014</td><td><b>Meant to Be EP</b><span>Title track with Jesse Baez</span></td><td>Top Cats and NWLA [TC 001]</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <details class="fold" id="all-rel">
+          <summary><span>All 16 releases, 2014 to 2026</span></summary>
+          <ul class="rels">
+            <li><span class="y">2026</span><div><b>Empire Plaza</b><span>On Regional Resonance: Sounds from Upstate New York (November)</span></div><span class="lb">OHM</span></li>
+            <li><span class="y">2026</span><div><b>LVR</b><span>Single</span></div><span class="lb">Self-released</span></li>
+            <li><span class="y">2026</span><div><b>CULO // SHAKER</b></div><span class="lb">Self-released</span></li>
+            <li><span class="y">2026</span><div><b>Black Fire EP</b><span>Black Fire with Tydunn, Sol Dos</span></div><span class="lb">Self-released</span></li>
+            <li><span class="y">2025</span><div><b>That's Hot</b><span>On RavePro [ETA 20], built with only six tracks in the DAW</span></div><span class="lb">ETA45MINS, Salt Lake City</span></li>
+            <li><span class="y">2025</span><div><b>Emo Kid, Speed Limit (Eco-Tek Remix)</b></div><span class="lb">Self-released</span></li>
+            <li><span class="y">2025</span><div><b>Eco-Tek [BMR-002]</b><span>Includes Mountain Fires with Emo Kid</span></div><span class="lb">Body Method, Boston</span></li>
+            <li><span class="y">2025</span><div><b>Intro to Eco-Tek</b><span>Includes Vulcano with Ovsicori</span></div><span class="lb">Self-released</span></li>
+            <li><span class="y">2024</span><div><b>Devastation Sounds [P003]</b><span>Gqomtico, Druchii, Edge, Jungle Wars</span></div><span class="lb">Pollen Music, Lisbon</span></li>
+            <li><span class="y">2024</span><div><b>Dare to Chase EP</b><span>Stone 2, Glimpses, Dare to Chase</span></div><span class="lb">TMPL, Costa Rica</span></li>
+            <li><span class="y">2022</span><div><b>Leaving the Tropics</b></div><span class="lb">Self-released</span></li>
+            <li><span class="y">2022</span><div><b>Coastal Erosion EP</b></div><span class="lb">Self-released</span></li>
+            <li><span class="y">2017</span><div><b>Automatic // Manual</b><span>Six EPs made in Barcelona</span></div><span class="lb">Self-released</span></li>
+            <li><span class="y">2015</span><div><b>Jera</b><span>LP</span></div><span class="lb"></span></li>
+            <li><span class="y">2015</span><div><b>Aware Pt. 1</b><span>LP with Jesse Baez, Felipe Pérez (424) and Lilac</span></div><span class="lb"></span></li>
+            <li><span class="y">2014</span><div><b>Meant to Be EP</b><span>Title track with Jesse Baez</span></div><span class="lb">Top Cats and NWLA [TC 001]</span></li>
+          </ul>
+        </details>
 
         <p class="sub-h">Mixes</p>
         <div class="mixes">
@@ -669,17 +768,17 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
           <div class="ohm-main">
             <img class="ohm-logo" src="img/ohm-logo.png" alt="OHM logo: a rounded A with a multicolored orb above the OHM wordmark" width="360" height="360">
             <dl class="facts">
-              <dt>Role</dt><dd>Art direction, brand identity, event key art, motion, merch, venue design</dd>
               <dt>Reach</dt><dd>65,000+ reach and 2,000+ interactions on a new Instagram account</dd>
-              <dt>Venue</dt><dd>120-capacity community arts venue in Troy, opened October 2026</dd>
               <dt>Press</dt><dd><a href="#press">Metroland Now, Nonprofit Spotlight, November 2026</a></dd>
               <dt>Tools</dt><dd>Blender, After Effects, and R-SIGNAL, an audio-reactive tool he built in openFrameworks</dd>
             </dl>
             <div class="prose">
               <p>Renzi is co-founder and art director of OHM. He leads all of its visual work: the brand identity, flyers and key art for every event, social campaigns, 3D motion promos, merch and a print brochure. He also designed the space for OHM's 120-capacity venue in Troy, which opened in October 2026, and plays as a resident DJ at Relay, its techno and breaks night.</p>
+            </div>
+            <details class="fold"><summary><span>More about OHM and other work</span></summary><div class="fold-in"><div class="prose">
               <p>OHM is a grassroots nonprofit for electronic music and digital arts in New York's Capital Region. Beyond its club nights, it runs a documentary screening series on electronic music history at Alias Coffee in Albany, launched with a free outdoor event that showcased local DJs, producers, VJs and lighting artists, and holds community days like the Earth to OHM park cleanup.</p>
               <p>Outside OHM, he designs every Raido cover and flyer and builds real-time 3D audio visualizers for live techno events with C++, openFrameworks and GLSL. Brand, product and 3D work for other clients is on the design portfolio.</p>
-            </div>
+            </div></div></details>
             <div class="cb-row">
               <a class="cb" href="https://designbyraido.com/archive/ohm" target="_blank" rel="noopener"><span>[ View OHM project ]</span></a>
               <a class="cb" href="https://ohm518.com" target="_blank" rel="noopener"><span>[ ohm518.com ]</span></a>
@@ -744,13 +843,14 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
           <ul class="roles"><li>Replies in English or Spanish</li></ul>
         </div>
         <div class="email-row">
-          <span class="email" id="email-addr">raidosounds@gmail.com</span>
+          <a class="email" id="email-addr" href="mailto:raidosounds@gmail.com">raidosounds@gmail.com</a>
           <button class="cb" type="button" id="copy-email" data-copy="email-addr"><span>[ Copy email ]</span></button>
         </div>
         <div class="kit">
           <span class="k">Press kit</span>
           <a class="cb" href="https://drive.google.com/drive/folders/1r9va9NZ-mycazU9ROEPh4hEUVdRExPaq" target="_blank" rel="noopener"><span>[ Photos, logos, covers, bios ]</span></a>
-          <a class="cb" href="https://drive.google.com/file/d/1gBwbIyYWO9ZnxkpEisWZ0943QOIpsGvX/view" target="_blank" rel="noopener"><span>[ 2-page PDF ]</span></a>
+          <a class="cb" href="raido-epk-2026.pdf" target="_blank" rel="noopener"><span>[ 2-page PDF ]</span></a>
+          <a class="cb" href="raido-one-page.pdf" target="_blank" rel="noopener"><span>[ 1-page PDF ]</span></a>
         </div>
         <div class="net-grid">
           <div><span class="k">Bandcamp</span><a href="https://raidosounds.bandcamp.com" target="_blank" rel="noopener">raidosounds.bandcamp.com</a></div>
@@ -767,12 +867,50 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
 
   <footer class="foot">
     <div class="foot-left"><svg aria-hidden="true" focusable="false"><use href="#r-mark"/></svg><p>Photos, logos, covers and bios in the <a href="https://drive.google.com/drive/folders/1r9va9NZ-mycazU9ROEPh4hEUVdRExPaq" target="_blank" rel="noopener">press kit folder</a>. Stage visuals on request.</p></div>
-    <p>Updated November 2026</p>
+    <p>Updated December 2026</p>
   </footer>
 
 </div>
 
 <script>
+/* Previews: one audio element. The landscape reads the kick level of the playing clip (20 values a second). */
+(function () {
+  var K = {"empire-plaza":"000000000378968656689876765897887675988785566878654658998556679786764589878764589886666799966675989674657976885458967675469976766588869767698986556789876574989866567988656558967775469767664489967765688778756798966565889776566999656758888646569768765588667744599867675798787675989865566899765748998545769786665589668745688677554799667665977887567989666557898755669997555688785664598688654796586544998667657978875758989666658997556589994567596867464797697555886766546998576759787956669887764578895547598975556797866655886887557867774549996766669787665689786764333222111000000000000000000000000059866775589986767598779776899987766788777667999667669978867679969574589676653699866774898687866999976675798777658998767769888765689678863698676744899766765996688677989875666898866669998666789797665699678744788676655998667657987788568999756657987765578886555576664443565354322442333212332222212211111101000000","lvr":"000000234358989534258898623269898635368798644369796632369795542379896454579896553478886341489986241589985353687986332697966432797966423797954454798954634788754314899863415899853535889854435879854326979763227979654547979654556989654247988544148998636358999533158897786958798643369797535469797545378795642379896441479895463578986443478875342588986232698976353687976454587956423797955423798964545798954304898768794798963425889853536889854546879763226979654237979654547989645446888544148998634158998535358898656358786633269797632279796545469796532011222222222112222222211111000013222589986342698976332697985454797985544697955413798964414798954635799865544788863415889862426989863546979853226978654237979554237989645457989556447988635158998624158998536468898643369796642269796642379896555479896555568885441489986341589995364588985353687856888686865432586764333565643233454432211343321101222210100111000000","black-fire":"000000344555666655455677777666777777666677777776667777776666677777666677777776777766655445666666666777777766677777776667777776666677777666677777765322333322355666665544566667766677777776666777776666677776766677777766666777777767777765544556666556677777776667777776666677777766677777766666777776666777777668988777788777678887776778788756767776788877778888767888788666798775477678677887766788876578888777668888747766667788877768888877887787766798775444332227988776788777678887777778787746777776689887778888877888777766798774477677677887776888766679888776668888746766777788876778888876888778776788775666666667768865699986666556787768679677676666675577769999867798667766764664699677666775566798987669998766666676669976676679977777668876899887655699774977533336999766764566679999876668998768876566689988756876677877988667799975578776667899975599876675456555437766443221111243333223433211211000000100000000","sol-dos":"000000000058635777577987585568985279676688766782589868799868537899975567565577767786568479578489778973498746656777788876786967776977898439876777767777477767778866734695699755775877667743598677898685278658985575356867678875595795676797699843887566566768899866968657839869996279667777666683677767789757535845898756757877657454887569996863676479965654567776689766776955674975898636866776667668798869676468399689974586677877665834687577987575458536997676477866576657784589976855674499866655676766798667868545839758997557667776676697898787774485786899864766778776667436775668986575576447876662688776768557766899757756753886756465777668897668676558477589976566667767676868897676763865867998755666587867575457765588975775666387876625797866687567667997587657646878564666676678987687676496675899775466688667767769976767747856669997646665787665755467645877646645553455534224544333432223223321221111101110000000"};
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".pv")), a = new Audio(), cur = null;
+  a.preload = "none";
+  function fmt(t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2); }
+  function paint(row) {
+    var t = row === cur ? a.currentTime : 0, bars = row.querySelectorAll(".bars i");
+    for (var i = 0; i < bars.length; i++) bars[i].classList.toggle("p", i / bars.length < t / 45 && t > 0);
+    row.querySelector(".tm").textContent = t > 0 ? fmt(t) + " / 0:45" : row.querySelector(".tm").dataset.info;
+    row.querySelector("input").value = t;
+  }
+  function state() { rows.forEach(function (r) { var on = r === cur && !a.paused; r.classList.toggle("on", on); r.querySelector(".pl").setAttribute("aria-label", (on ? "Pause " : "Play ") + r.querySelector("b").textContent); }); }
+  function load(r) { if (cur === r) return; var old = cur; cur = r; a.src = "audio/" + r.dataset.id + ".mp3"; if (old) paint(old); }
+  function play(r) { load(r); document.querySelectorAll("video").forEach(function (v) { v.pause(); }); var p = a.play(); if (p) p.catch(state); }
+  rows.forEach(function (r, n) {
+    r.querySelector(".pl").addEventListener("click", function () { if (cur === r && !a.paused) a.pause(); else play(r); });
+    r.querySelector("input").addEventListener("input", function (e) {
+      var t = +e.target.value; load(r);
+      var go = function () { a.currentTime = Math.min(t, 44.5); paint(r); };
+      if (a.readyState > 0) go(); else { a.addEventListener("loadedmetadata", go, { once: true }); a.load(); }
+      if (a.paused) play(r);
+    });
+  });
+  a.addEventListener("play", state); a.addEventListener("pause", state);
+  a.addEventListener("timeupdate", function () { if (cur) paint(cur); });
+  a.addEventListener("ended", function () { var n = rows.indexOf(cur) + 1; a.currentTime = 0; paint(cur); if (n < rows.length) play(rows[n]); else state(); });
+  document.querySelectorAll("video").forEach(function (v) { v.addEventListener("play", function () { a.pause(); }); });
+  window.raidoKick = function () { return cur && !a.paused ? (+K[cur.dataset.id][Math.floor(a.currentTime * 20)] || 0) / 9 : -1; };
+})();
+/* Phone menu, and links into folded sections */
+(function () {
+  var b = document.getElementById("menu-btn"), n = document.getElementById("nav");
+  function set(o) { n.classList.toggle("open", o); b.setAttribute("aria-expanded", o); b.textContent = o ? "Close" : "Menu"; }
+  b.addEventListener("click", function () { set(!n.classList.contains("open")); });
+  n.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && n.classList.contains("open")) { set(false); b.focus(); } });
+})();
 (function () {
   function selectText(el) {
     try {
@@ -841,7 +979,7 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
   function fbm(x, y) { return noise(x, y) * .55 + noise(x * 2.03, y * 2.03) * .3 + noise(x * 4.1, y * 4.1) * .15; }
 
   function sphere(o, cx, cy, r) {
-    var ctx = o.ctx, rr = r * (1 + .05 * o.act * Math.sin(o.t * 11));
+    var ctx = o.ctx, rr = r * (1 + .05 * o.act * Math.sin(o.t * 11) + .3 * (o.beat || 0));
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.fillStyle = V; ctx.fill(); ctx.clip();
     ctx.fillStyle = G;
@@ -879,7 +1017,7 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
         var n = fbm(nx * 3.2 + i * .05, i * .21 + o.t * .6);
         var hgt = Math.pow(n, 2.2) * amp * env * 2.1;
         var dx = (x - cx) / W, dy = (depth - .4) * .9, dist = Math.sqrt(dx * dx + dy * dy);
-        hgt += Math.sin(dist * 46 - o.t * 9) * o.act * gap * 1.6 * Math.max(0, 1 - dist * 1.5);
+        hgt += Math.sin(dist * 46 - o.t * 9) * (o.act * 1.6 + (o.beat || 0) * 2.6) * gap * Math.max(0, 1 - dist * 1.5);
         var near = Math.max(0, 1 - Math.abs(dx) * 6) * Math.max(0, 1 - Math.abs(depth - .4) * 4);
         hgt *= 1 - near * .7;
         pts.push(x, base - hgt);
@@ -934,11 +1072,13 @@ cite { display: block; margin-top: 10px; font: 400 12px/1.4 var(--f-mono); font-
   function loop(now) {
     requestAnimationFrame(loop);
     var dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
-    var target = (now - lastMove < 140) ? 1 : 0;
+    var kick = window.raidoKick ? window.raidoKick() : -1;
+    var target = kick >= 0 ? .55 : (now - lastMove < 140) ? 1 : 0;
     inst.forEach(function (o) {
       if (!o.visible) return;
       o.act += (target - o.act) * .03;
       if (o.act < .001) o.act = 0;
+      o.beat = Math.max(kick > 0 ? kick * kick : 0, (o.beat || 0) - dt * 4);
       o.t += dt * o.act;
       if (Math.random() < (.003 + o.act * .025)) {
         var dir = Math.random() < .5 ? 1 : -1;
