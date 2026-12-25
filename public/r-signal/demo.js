@@ -194,6 +194,6 @@ try { if (!gl) throw Error('no WebGL2'); setupGl(); } catch (e) { console.warn('
 canvas.addEventListener('webglcontextlost', ev => { ev.preventDefault(); wrap.dispatchEvent(new Event('off')); play(false); });
 new IntersectionObserver(es => { seen = es[0].isIntersecting; if (srcEl && srcEl.play) { if (!seen) srcEl.pause(); else if (!still || playing) srcEl.play().catch(() => {}); } if (seen) wake(); else if (playing) play(false); }).observe(canvas);
 new ResizeObserver(wake).observe(canvas);
-clip('launch');
+clip('plume');
 window.demoTest = { S, draw, kickNow, show, upload, gl, canvas, get buf() { return buf; }, get playing() { return playing; } };
 })();

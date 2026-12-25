@@ -1,5 +1,5 @@
 // What the page says, one line per step. [X] is a name on the screen, {X} a key, ~id~ a link to that exercise. A step's recording is rec/<exercise>_<n>.mp4.
-const DOWNLOAD = { file: 'R-SIGNAL_alpha_three_1_0.zip', version: 'alpha three.1.0', size: '93 MB' };
+const DOWNLOAD = { file: 'R-SIGNAL_alpha_three_1_0.zip', version: 'alpha three.1.0', size: '81 MB' };
 
 const EXERCISES = [
 	{ id: 'first', name: 'First picture', min: 3, lesson: 'FIRST PICTURE', learn: 'a clip, a look, a saved frame', done: 'first-picture', steps: [
