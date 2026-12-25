@@ -4,11 +4,16 @@
       "source": "/epk",
       "destination": "/epk/",
       "permanent": true
+    },
+    {
+      "source": "/r-signal",
+      "destination": "/r-signal/",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!r-signal/).*)",
       "destination": "/index.html"
     }
   ]

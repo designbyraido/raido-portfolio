@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="description" content="R-SIGNAL turns video, pictures, text and shapes into layers that move with your music. Try it in the browser, download the alpha and do the exercises.">
+<meta name="theme-color" content="#090A0C">
+<title>R-SIGNAL alpha three.1.0</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;500&family=Orbitron:wght@900&display=swap">
+<link rel="stylesheet" href="page.css">
+</head>
+<body data-view="demo">
+<div class="lines" aria-hidden="true"></div>
+<div class="shell">
+  <i class="x x1"></i><i class="x x2"></i><i class="x x3"></i><i class="x x4"></i>
+
+  <header class="head">
+    <div class="name">
+      <h1>R-SIGNAL</h1>
+      <nav aria-label="Sections">
+        <a class="b" href="#demo">Demo</a><a class="b" href="#looks">Looks</a><a class="b" href="#effects">Effects</a><a class="b" href="#exercises">Exercises</a>
+      </nav>
+    </div>
+    <nav class="side" aria-label="Download and report"><a class="b" href="#download">Download</a><a class="b" href="#report">Report</a></nav>
+    <a class="logo" href="/" aria-label="designbyraido.com"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M89.83.21H10.17v99.58h9.38V19.8l58.37,79.99h11.91l-36.28-49.22L89.83.21ZM71.08,9.97l-15.11,21.02-15.3-20.98,30.41-.04ZM47.69,42.32L24.24,9.95h4.86l20.98,29.09-2.39,3.29Z"/></svg></a>
+  </header>
+  <div class="ticker" aria-hidden="true"><div id="ticker"></div></div>
+
+  <main>
+    <section class="stage" id="demo" aria-label="Picture">
+      <div class="view" id="view">
+        <canvas id="demoCanvas" role="img" aria-label="The demo's picture, made of characters, dots or shapes"></canvas>
+        <video id="vid" muted loop playsinline hidden></video>
+        <div class="map" id="map" hidden><div><img src="img/screen.jpg" alt="The R-SIGNAL window with six numbered parts" width="1600" height="900">
+          <b style="left:72%;top:2%">1</b><b style="left:15.5%;top:38.3%">2</b><b style="left:35.5%;top:40%">3</b><b style="left:96.5%;top:43%">4</b><b style="left:63%;top:51.8%">5</b><b style="left:60%;top:91%">6</b></div></div>
+      </div>
+      <span class="lab" id="lab">[ LIVE DEMO ]</span>
+      <div class="bar"><p id="cap" aria-live="polite"></p><div id="acts"></div></div>
+    </section>
+
+    <div class="col" id="col">
+
+      <section data-view="demo">
+        <div class="p"><h2>Program</h2>
+          <p class="big">R-SIGNAL</p>
+          <p class="mono">Turns video, pictures, text and shapes into layers that move with your music.</p>
+          <p class="mono ok"><i class="dot"></i>Alpha three.1.0, looking for testers</p>
+          <div class="row cuts"><a class="cut" href="#download"><span>[ DOWNLOAD ]</span></a><a class="cut red" href="#exercises"><span>[ EXERCISES ]</span></a></div>
+        </div>
+        <div class="p pan"><h2>Try it</h2>
+          <div class="row"><button class="t" type="button" id="demoPlay" aria-pressed="false">Play</button><span class="chip" id="demoKick" role="button" tabindex="0" aria-label="KICK: drag it onto a slider, or press Enter to connect the next one"><i id="kickBar"></i>KICK</span></div>
+          <p class="hint" id="demoSay" aria-live="polite">Press PLAY, then drag KICK onto a slider.</p>
+          <div class="sl" data-slider="size"><div class="tr"><label for="d_size">Size</label><output for="d_size"></output><input type="range" id="d_size" min="0" max="100"><span class="hd" role="slider" aria-label="How far KICK moves Size" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="-1"></span></div><button class="t kb" type="button" aria-pressed="false" title="KICK moves Size" aria-label="KICK moves Size">K</button></div>
+          <div class="sl" data-slider="contrast"><div class="tr"><label for="d_contrast">Contrast</label><output for="d_contrast"></output><input type="range" id="d_contrast" min="0" max="100"><span class="hd" role="slider" aria-label="How far KICK moves Contrast" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="-1"></span></div><button class="t kb" type="button" aria-pressed="false" title="KICK moves Contrast" aria-label="KICK moves Contrast">K</button></div>
+          <div class="sl" data-slider="glow"><div class="tr"><label for="d_glow">Glow</label><output for="d_glow"></output><input type="range" id="d_glow" min="0" max="100"><span class="hd" role="slider" aria-label="How far KICK moves Glow" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="-1"></span></div><button class="t kb" type="button" aria-pressed="false" title="KICK moves Glow" aria-label="KICK moves Glow">K</button></div>
+          <div class="sl" data-slider="hue"><div class="tr"><label for="d_hue">Hue</label><output for="d_hue"></output><input type="range" id="d_hue" min="0" max="100"><span class="hd" role="slider" aria-label="How far KICK moves Hue" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0" tabindex="-1"></span></div><button class="t kb" type="button" aria-pressed="false" title="KICK moves Hue" aria-label="KICK moves Hue">K</button></div>
+          <div class="row" role="group" aria-label="Look"><button class="t" type="button" data-mode="0" aria-pressed="true">Glyphs</button><button class="t" type="button" data-mode="1" aria-pressed="false">Dither</button><button class="t" type="button" data-mode="2" aria-pressed="false">Shapes</button></div>
+          <div class="row"><span class="row" role="group" aria-label="Kind"><button class="t" type="button" data-style="0"></button><button class="t" type="button" data-style="1"></button></span><span class="row" role="group" aria-label="Color"><button class="t" type="button" data-amber="0" aria-pressed="true">Color</button><button class="t" type="button" data-amber="1" aria-pressed="false">Amber</button></span></div>
+          <div class="row"><button class="t" type="button" data-clip="blast" aria-pressed="false">Blast</button><button class="t" type="button" data-clip="launch" aria-pressed="true">Launch</button><button class="t" type="button" data-clip="steel" aria-pressed="false">Steel</button></div>
+          <input type="file" id="demoFile" accept="image/*,video/*"><label class="t wide" for="demoFile">Your picture or video...</label>
+        </div>
+      </section>
+
+      <section data-view="looks">
+        <div class="p"><h2>Looks</h2>
+          <p>Drop a clip on R-SIGNAL and it shows you more than 50 looks of it. Here are twelve, on the clips that come with the app. <span class="ok">&#9834;</span> means it reacts to the sound.</p>
+          <div class="thumbs" id="looks"></div>
+        </div>
+      </section>
+
+      <section data-view="effects">
+        <div class="p"><h2>Effects</h2><div id="effects"></div></div>
+        <div id="inout"></div>
+      </section>
+
+      <section data-view="exercises">
+        <div class="p"><h2>Exercises</h2>
+          <p>1 to 4 are also lessons inside R-SIGNAL, in its <b class="ui">LEARN</b> tab. 5 to 8 start from a project you download here. In 9 you make your own.</p>
+          <ol class="list" id="exList"></ol>
+          <p class="mono ok" id="prog" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section data-view="ex" id="ex"></section>
+
+      <section data-view="download">
+        <div class="p desk"><h2>Download</h2>
+          <a class="cut" id="getIt" download><span>[ <span id="getSay"></span> ]</span></a>
+          <dl><dt>Inside</dt><dd>The app, four clips and a song</dd><dt>You need</dt><dd>Windows 10 or 11, 64-bit, and a graphics card from the last few years. Tested on NVIDIA only so far.</dd></dl>
+          <ol class="num"><li>Right-click the zip, <b class="ui">Extract All...</b>, any folder.</li><li>Start <b class="ui">R-SIGNAL.exe</b>. The first time takes a few seconds while it reads your fonts.</li><li>In the welcome box: <b class="ui">START WITH A LESSON</b>.</li></ol>
+        </div>
+        <div class="p phone"><h2>Download</h2><p>R-SIGNAL runs on Windows computers. Send yourself the link and open it there.</p><button class="cut" type="button" id="sendLink"><span>[ SEND THE LINK ]</span></button><p class="hint" id="sendSay" aria-live="polite"></p></div>
+        <div class="p r"><h2>Windows shows a blue warning?</h2><p>"Windows protected your PC" appears because the app isn't signed yet. If your zip is from this page, click <b class="ui">More info</b>, then <b class="ui">Run anyway</b>.</p></div>
+        <div class="p"><h2>The C++ runtime is missing?</h2><p>R-SIGNAL says so and shows Microsoft's download link. Install it and start again.</p></div>
+        <div class="p"><h2>The screen</h2>
+          <ol class="num"><li><b>Top bar.</b> Files, recording, BPM, play, LOOP, and EDIT / ARRANGE.</li><li><b>Browser.</b> Effects, presets, looks, lessons. The box at its bottom explains what's under the mouse.</li><li><b>Canvas.</b> The picture as it will export. Drop files here.</li><li><b>Channels.</b> Each row is a layer, the top row in front.</li><li><b>Cards.</b> What the selected channel goes through, left to right. The chips above them bring in the sound.</li><li><b>Timeline.</b> The TRACK in bars, a lane for each channel.</li></ol>
+          <p class="hint">Hover anything to read what it does. <kbd>Ctrl+Z</kbd> undoes.</p>
+        </div>
+      </section>
+
+      <section data-view="report">
+        <div class="p"><h2>Report a problem</h2>
+          <p>Crashes, wrong pictures, slow spots, a word that confused you: all of it helps.</p>
+          <ol class="num"><li>In R-SIGNAL, <b class="ui">FILE</b> &gt; <b class="ui">REPORT A PROBLEM...</b> saves a zip in <b class="ui">Documents\R-SIGNAL\Reports</b>: the log, your graphics card and, if you like, the project and a screenshot. Never your clips, but the names of your files and folders.</li><li>Send it by email or in the Discord where you got this link.</li></ol>
+        </div>
+        <div class="p"><h2>It doesn't even start?</h2>
+          <form id="form">
+            <label>What happened<textarea id="f_what" rows="3"></textarea></label>
+            <label>What you expected<textarea id="f_want" rows="2"></textarea></label>
+            <label>Your graphics card<input id="f_gpu" type="text" autocomplete="off" placeholder="NVIDIA RTX 3060"></label>
+            <div class="row"><button class="t" type="button" id="doCopy">Copy for Discord</button><button class="t" type="button" id="doMail">Write the email</button></div>
+            <p class="hint" id="formSay" aria-live="polite">Nothing is sent by this page.</p>
+          </form>
+        </div>
+        <div class="p"><h2>Known issues</h2><ul class="gt" id="known"></ul></div>
+        <div id="news"></div>
+      </section>
+
+      <p class="foot">Footage: Internet Archive, public domain and CC0. Credits in data\learn. Music: Raido, Empire Plaza.</p>
+      <noscript><div class="p"><h2>No JavaScript</h2><p>The demo and the exercises need it. The app doesn't: <a href="R-SIGNAL_alpha_three_1_0.zip">download the zip</a>.</p></div></noscript>
+    </div>
+    <div class="more" id="more" aria-hidden="true">[ SCROLL \/ ]</div>
+  </main>
+</div>
+<script src="content.js"></script>
+<script src="page.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
