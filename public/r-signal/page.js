@@ -63,11 +63,11 @@ let ex = null, step = -1, at = {};
 const save = () => { try { localStorage.setItem('rsignal-exercises', JSON.stringify(done)); } catch {} };
 function openEx(id) {
 	const i = nr(id) - 1, next = EXERCISES[i + 1]; ex = EXERCISES[i]; step = -1;
-	const first = ex.lesson ? `<p>In R-SIGNAL, open the <b class="ui">LEARN</b> tab and click <b class="ui">${esc(ex.lesson)}</b>. It brings its own clips, and what to click next pulses. The steps here are the same ones.</p>`
-		: ex.start ? `<p>Download the start project and open it with <b class="ui">FILE</b> &gt; <b class="ui">OPEN...</b> It finds its clips by itself.</p><a class="t" href="projects/${ex.start}.json" download>Download the start project</a>`
-		: '<p>This one starts empty. Have a song and two clips ready, or take the ones that came with the app, in its folder <b class="ui">data\\learn</b>.</p>';
+	const first = `<p>${esc(ex.when)}</p><p>In R-SIGNAL, open the <b class="ui">LEARN</b> tab and click <b class="ui">${esc(ex.lesson)}</b>. It brings its own clips, and what to click next pulses. The steps here are the same ones.</p>`
+		+ (ex.start ? `<p class="hint">Without the lesson: <a href="projects/${ex.start}.json" download>the start project</a>, opened with FILE &gt; OPEN... It finds its clips by itself.</p>` : '');
+	const more = `<h2>Now change it</h2><p class="hint">No recording for these. Try first, then open the hint.</p>${ex.more.map(([t, h]) => `<details><summary>${esc(t)}</summary><p>${rich(h)}</p></details>`).join('')}`;
 	const S = ex.S = [['Before you start', first, 'What you\'ll make', 'results/' + ex.done], ...ex.steps.map(([h, t], k) => [h, `<p>${rich(t)}</p>`, `Step ${k + 1} / ${ex.steps.length}`, `rec/${ex.id}_${k + 1}`]),
-		['Compare', `<p>${rich(ex.see)}</p><a class="t" href="projects/${ex.done}.json" download>Finished project</a>`, 'You should see', 'results/' + ex.done]];
+		['Compare, then change it', `<p>${rich(ex.see)}</p><a class="t" href="projects/${ex.done}.json" download>Finished project</a>${more}`, 'You should see', 'results/' + ex.done]];
 	$('ex').innerHTML = `<div class="p"><div class="row top"><a class="t ret" href="#exercises">[ Return ]</a><span class="hint">${i + 1} / ${EXERCISES.length}, about ${ex.min} minutes</span></div><p class="big">${esc(ex.name)}</p>
 <ol class="steps">${S.map(([h, t], k) => `<li><button type="button" aria-expanded="false"><span>${k && k < S.length - 1 ? k : k ? '=' : '&gt;'}</span>${esc(h)}</button><div hidden>${t}<div class="row">${k ? '<button class="t back" type="button" data-to="-1">Back</button>' : ''}${k < S.length - 1 ? `<button class="t on" type="button" data-to="1">${k ? 'Next step' : 'First step'}</button>` : '<button class="t on" type="button" data-fin>Done</button>'}</div></div></li>`).join('')}</ol></div>${next ? `<a class="cut" id="nextEx" href="#ex-${next.id}" hidden><span>[ NEXT: ${esc(next.name)} ]</span></a>` : ''}`;
 	$('ex').querySelectorAll('.steps > li').forEach((l, k) => {

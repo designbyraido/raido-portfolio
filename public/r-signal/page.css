@@ -99,6 +99,7 @@ input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; } 
 .steps > li > button > span { flex: none; width: 1.3em; color: var(--c); } .steps > li > button:hover { color: var(--c); } .steps .past > button, .steps .past > button > span { color: var(--dim); }
 .steps .now { border: 1px solid var(--c); margin: 6px 0; } .steps .now > button, .steps .now > button > span { background: var(--c); color: var(--void); }
 .steps .now > div { padding: 12px 10px; display: flex; flex-direction: column; gap: 12px; font-size: 16px; } .steps .row, .steps .now > div > .t { flex: none; } .steps .back { flex: 0 0 84px; }
+details { border: 1px solid var(--line2); } details + details { margin-top: -6px; } summary { padding: 9px 10px; cursor: pointer; font: 700 13px/1.4 "IBM Plex Mono", monospace; } summary:hover, details[open] summary { color: var(--c); } details p { padding: 0 10px 11px 28px; font-size: 15px; } .steps .now h2 { margin-top: 6px; }
 .t.on { border-color: var(--c); color: var(--c); } .t.on:hover { background: var(--c); color: var(--void); }
 .top { align-items: center; justify-content: space-between; } .ret { --c: var(--red); flex: none; min-height: 32px; padding: 4px 10px; border-color: var(--c); color: var(--c); letter-spacing: .14em; font-weight: 400; }
 
