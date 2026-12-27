@@ -68,7 +68,7 @@ const EXERCISES = [
 		['Export your film', '[FILE] > [EXPORT...], [RANGE: LOOP], then [EXPORT].'] ],
 		see: 'A little film in one color style: a new clip on every bar, the picture falling apart in between, colors that jump where you moved the slider, and a fade at the end.',
 		more: [
-		['Make a clip longer, and move another one.', 'Drag a clip\'s right end to make it longer. Dragging its middle moves it. With [Q] on, it lands on the beat.'],
+		['Make the last clip longer, then move it.', 'Drag its right end to make it longer. Dragging its middle moves it to a free place on the lane. With [Q] on, it lands on the beat.'],
 		['Flash a word in every cut.', 'On the [CUT] card, type under [WORDS], with slashes: SKY / HOT / METAL. Each cut takes the next one.'],
 		['Jump to another clip on every beat.', 'On the [SOURCE] card, set [CLIP STEP] to [BPM]. It goes through the clips of this channel.'] ] },
 	{ id: 'words', name: 'Words that sing', min: 8, lesson: 'WORDS THAT SING', when: 'The words matter: lyrics, a title, one line that has to land.', learn: 'TEXT, TAP ALONG, BUILD, a color that reacts', start: 'words-that-sing-start', done: 'words-that-sing', steps: [
@@ -163,7 +163,8 @@ const EXERCISES = [
 		['And a second one', 'Under [MAP], click [1] once more, open [BLOOM] and click [Intensity].'],
 		['Turn it', 'Drag [KNOB 1]. Both sliders move, each between its own MIN and MAX.'],
 		['Store what you like', '[NEW], under [VARIATIONS], keeps all knobs as they are.'],
-		['And a second one', 'Turn [KNOB 1] to somewhere else and press [NEW] again. Now you can jump between the two.'],
+		['Somewhere else', 'Now turn [KNOB 1] to another place, until the picture looks clearly different.'],
+		['Jump between the two', 'Press [NEW] again. You have two now. Click [VARIATION 1], then [VARIATION 2]: the picture jumps between them.'],
 		['Hold the picture', '[FREEZE] holds it while you change something. Press it again to go on.'],
 		['Film yourself playing', '[REC] films what you play, with the sound. Press it again to stop.'],
 		['On a second screen', '[POPOUT] opens the picture in its own window (in a small window it\'s in the [OUTPUT] menu). Move it to the projector or the second monitor and press {F} in it for fullscreen.'] ],
