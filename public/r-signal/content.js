@@ -129,7 +129,7 @@ const EXERCISES = [
 		['Break it like a TV instead.', 'Take the cards away and add [BAD SIGNAL]. [PRESETS] > [ON THE KICK].'],
 		['Pull it into streaks, or throw blocks on it.', '[SMEAR] sorts the pixels into streaks. [BLOCKS] lets blocks of color land on the picture.'],
 		['Melt characters.', 'Put [GLYPH CELLS] on [BROKEN] and add [TYPE MELT]: the letters are pulled off their lines and pile up.'] ] },
-	{ id: 'itself', name: 'It plays itself', min: 8, lesson: 'IT PLAYS ITSELF', when: 'There is no music, or it shouldn\'t lead: what happens in the clip does.', learn: 'TRACKING, windows onto the film, a chip that watches', start: 'it-plays-itself-start', done: 'it-plays-itself', steps: [
+	{ id: 'itself', name: 'It plays itself', min: 9, lesson: 'IT PLAYS ITSELF', when: 'There is no music, or it shouldn\'t lead: what happens in the clip does.', learn: 'TRACKING and DETAILS, windows onto the film, a chip that watches', start: 'it-plays-itself-start', done: 'it-plays-itself', steps: [
 		['Watch the plates', 'Metal plates fly into place, drawn in letters. Press {Space}.'],
 		['Hold on to them', 'Click [TRACKING] in [MODULES]. Frames with numbers hold on to parts of the picture, with lines between them.'],
 		['Only what moves', '[FIND] > [MOVING]. Now they follow the plates.'],
@@ -138,12 +138,14 @@ const EXERCISES = [
 		['The letters feel it too', 'Click the [letters] row, then [MOTION DISTORT]. Letters grow and light up where something moves.'],
 		['A chip that watches', '[+] beside the chips, then [PICTURE].'],
 		['Movement, not brightness', 'In its window, choose [MOVEMENT].'],
-		['Give it a slider', 'Drag [PICTURE] onto [Glyph Scale]. The more moves, the larger the letters.'] ],
-		see: 'Letters everywhere, and windows onto the film that open where the plates fly past, joined by lines.',
+		['Give it a slider', 'Drag [PICTURE] onto [Glyph Scale]. The more moves, the larger the letters.'],
+		['A second pair of eyes', 'Click [MASTER], add [DETAILS], then [PRESETS] > [INSPECTION]. Small windows open on whatever it finds, with a number on each.'] ],
+		see: 'Letters everywhere, windows onto the film where the plates fly past, and small colored windows that look closely at what they find.',
 		more: [
 		['Drive it with your hand.', 'On both channels\' [SOURCE] cards, set [INPUT] to [WEBCAM] and move in front of the camera.'],
 		['Let what moved stay for a while, or change its letters.', '[TRAILS] leaves ghosts behind. [JITTER] swaps letters: drag the [PICTURE] chip onto its [Amount].'],
-		['Let the frames themselves move a slider.', '[TRACKING] has chips of its own, at the end of its card: how many frames there are, how large, and where. Drag one anywhere.'] ] },
+		['Let the frames themselves move a slider.', '[TRACKING] has chips of its own, at the end of its card: how many frames there are, how large, and where. Drag one anywhere.'],
+		['Cut the picture along its own details.', '[FIELDS] on [MASTER]: the picture falls into fields that move with what they hold. Try [MADE OF] > [TIME].'] ] },
 	{ id: 'look', name: 'Your own look', min: 8, lesson: 'YOUR OWN LOOK', when: 'You want a style that is yours, and use it again and again.', learn: 'effects in a row, their order, saving and reusing', start: 'your-own-look-start', done: 'your-own-look', steps: [
 		['Mirror it', 'Click [ARRAY] in [MODULES], then [PRESETS] > [MIRROR]. The clip meets itself in the middle.'],
 		['Put it on a screen', 'Click [CRT]: an old curved tube.'],
@@ -156,7 +158,8 @@ const EXERCISES = [
 		see: 'A steel beam mirrored into a strange building, on an old screen filmed from the side. And your look in the list, for every clip to come.',
 		more: [
 		['Make three looks out of the same four cards.', 'Change their order, switch one off with [ON], try their [PRESETS]. Save each one.'],
-		['Put them on everything at once.', 'Click [MASTER], below the channels. What you add there works on the whole picture.'] ] },
+		['Put them on everything at once.', 'Click [MASTER], below the channels. What you add there works on the whole picture.'],
+		['Let a camera find the details.', '[FOLLOW] on [MASTER] goes close to one detail after another. [PRESETS] > [SLOW CAMERA].'] ] },
 	{ id: 'live', name: 'Play it live', min: 10, lesson: 'PLAY IT LIVE', when: 'There is an audience, or you want to play the picture like an instrument.', learn: 'MACROS, variations, REC, a second screen', start: 'play-it-live-start', done: 'play-it-live', steps: [
 		['Add eight knobs', 'Press {Space}, then click [MACROS], the last one in [MODULES].'],
 		['One knob, one slider', 'On its card, under [MAP], click [1]: knob 1 waits for a slider. Open the [GLYPH CELLS] card and click [Glyph Scale].'],
@@ -208,6 +211,8 @@ const LOOKS = [
 	['GLOWING BALL', 'glowing-ball', 'Stripes that bend around a ball', 1],
 	['KICK WATER', 'kick-water', 'Every kick sends a ripple through the picture', 1],
 	['PILE', 'pile', 'The bright parts drop, pile up and climb back', 0],
+	['SURVEY', 'survey', 'The outline is drawn and measured, once a bar', 0],
+	['PATCHWORK', 'patchwork', 'Fields of other materials that hold on to the clip', 0],
 ];
 
 const NEW = [
@@ -219,6 +224,7 @@ const NEW = [
 		'Text, shapes and solid colors as channels.',
 		'Your own pictures as cells, and layouts that join, follow edges or form a honeycomb.',
 		'BUILD, CUT, JUMP, WAVE and LENS: clips become places, change in blocks, leave their grid.',
+		'FIELDS, DETAILS and FOLLOW hold on to what the clip shows and move with it.',
 		'DEPTH, DATAMOSH, CORRUPTION, TRACKING, LINES and more new effects.',
 		'MIDI: pads, knobs, notes, clock, and MACROS.',
 		'Fourteen lessons inside the app, and FILE > REPORT A PROBLEM.',
@@ -249,8 +255,11 @@ const EFFECTS = [
 	['Glitch', 'LINES', 'lines', 'Contours like on a map, drawn from the picture\'s depth.', 'depth'],
 	['Glitch', 'SMEAR', 'smear', 'Pixels sorted into streaks, like paint that runs.', 'melt'],
 	['Glitch', 'TEAR', 'tear', 'Slices that slide sideways or jump, on the beat.', 'melt'],
-	['Glitch', 'TRACKING', 'tracking', 'Finds bright or moving parts and keeps boxes and lines on them.', 'itself'],
 	['Glitch', 'TYPE MELT', 'type-melt', 'Characters are pulled off their grid and pile up.', 'melt'],
+	['Tracking', 'DETAILS', 'details', 'Marks that appear on what the clip shows: its outline, small windows, a line that finds things, painted paths.', 'itself'],
+	['Tracking', 'FIELDS', 'fields', 'The picture falls into fields that hold on to its details: colors, other materials, other moments, or cut loose.', 'itself'],
+	['Tracking', 'FOLLOW', 'follow', 'The frame stays close on one detail, another one every bar.', 'look'],
+	['Tracking', 'TRACKING', 'tracking', 'Finds bright or moving parts and keeps boxes and lines on them.', 'itself'],
 	['Space and time', 'VIDEO RHYTHM', 'video-rhythm', 'The clip stutters, repeats or runs back in time with the song.', 'track'],
 	['Space and time', 'ARRAY', 'array', 'Copies as a grid, a mirror or a kaleidoscope.', 'look'],
 	['Space and time', 'BUILD', 'build', 'Your clip as a city, on wires, as text that grows, or as a block of time.', 'depth'],
