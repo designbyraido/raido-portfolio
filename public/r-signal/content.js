@@ -1,5 +1,5 @@
 // What the page says, one line per step. [X] is a name on the screen, {X} a key, ~id~ a link to that exercise. A step's recording is rec/<exercise>_<n>.mp4. when: when you'd work this way; more: NOW CHANGE IT, a task and its hint.
-const DOWNLOAD = { file: 'R-SIGNAL_alpha_three_1_0.zip', version: 'alpha three.1.0', size: '82 MB' };
+const DOWNLOAD = { file: 'R-SIGNAL_alpha_three_1_0.zip', version: 'alpha three.1.0', size: '88 MB' };
 
 const EXERCISES = [
 	{ id: 'first', name: 'First picture', min: 3, lesson: 'FIRST PICTURE', when: 'You want a good picture from a clip right away, and refine it later.', learn: 'a clip, a look, a saved frame', done: 'first-picture', steps: [
@@ -40,6 +40,7 @@ const EXERCISES = [
 		see: 'Characters in two loud colors that swell with every kick and light up with the hats.',
 		more: [
 		['Let the kick make the characters smaller.', 'Drag the handle on [Glyph Scale] to the left of the slider\'s own value.'],
+		['Let every kick hit an old video recorder.', 'Add [VHS / SIGNAL] and drag [KICK] onto [Knock]. Or onto [Gaps], or [Overload].'],
 		['Find the slider that looks best on MIDS.', 'Any chip goes on any slider, also on the cards [SOURCE] and [PICTURE]. A right-click on a handle takes it off again.'] ] },
 	{ id: 'layers', name: 'Layers', min: 8, lesson: 'LAYERS', when: 'One clip isn\'t enough: you build a scene out of several parts.', learn: 'channels, a clip inside letters, shapes in space, groups', start: 'layers-start', done: 'layers', steps: [
 		['Add a title', 'Every row on the right is a layer. [+ ADD CHANNEL], then [TEXT].'],
@@ -126,9 +127,27 @@ const EXERCISES = [
 		['Only when it\'s loud', 'Set its [SYNC] to [AUDIO]. Now it tears only with the bass.'] ],
 		see: 'A clean clip with moving strips of damage that follow the music.',
 		more: [
+		['Break it like a tape.', '[VHS / SIGNAL], [PRESETS]: [GAPS], [DIRTY HEAD], [CREASED]. [COPY OF A COPY] ends in stripes.'],
 		['Break it like a TV instead.', 'Take the cards away and add [BAD SIGNAL]. [PRESETS] > [ON THE KICK].'],
 		['Pull it into streaks, or throw blocks on it.', '[SMEAR] sorts the pixels into streaks. [BLOCKS] lets blocks of color land on the picture.'],
 		['Melt characters.', 'Put [GLYPH CELLS] on [BROKEN] and add [TYPE MELT]: the letters are pulled off their lines and pile up.'] ] },
+	{ id: 'tape', name: 'Found tape', min: 9, lesson: 'FOUND TAPE', when: 'A clip is too clean, and should look as if somebody had found it in a drawer.', learn: 'an old camera, a broken tape, an old TV', start: 'found-tape-start', done: 'found-tape', steps: [
+		['The clip', 'A steam train, filmed long ago. Press {Space}.'],
+		['An old video camera', 'Click [CAMCORDER], then [PRESETS] > [HOME VIDEO]. The hand shakes, and bright steam leaves streaks.'],
+		['Put it on tape', 'Click [VHS / SIGNAL], then [PRESETS] > [CREASED]. The folds run through the picture at the same places every two bars.'],
+		['Hit the recorder', 'Drag [KICK] onto [Knock]. Every kick hits the machine.'],
+		['Harder', 'Drag the small handle on [Knock] to the right, until the picture slips.'],
+		['Copy the tape', 'Drag [Copies] to about 7. A copy of a copy of a copy: soon only stripes are left.'],
+		['One after another', 'Beside [THEY], click [ADD UP]. The copies should come one by one.'],
+		['On every bar', '[SYNC] > [BPM]. One more copy on every bar, and when the LOOP starts over, the original is back.'],
+		['An old TV', 'Click [CRT], then [PRESETS] > [MAGNET]. Somebody held one against the glass.'],
+		['Clean the tube', '[DEGAUSS NOW] fires the coil that should clean it. The stain stays.'] ],
+		see: 'A train that comes out of an old home video: it slips on every kick, turns into stripes bar by bar, and is suddenly clean again.',
+		more: [
+		['Hit the recorder yourself.', '[KNOCK NOW], on the VHS card. A right-click on the handle takes [KICK] off [Knock]. A MIDI pad works too: {Ctrl+M}, click [KNOCK NOW], hit the pad.'],
+		['Let the sound tear holes into the tape.', 'Drag [HIGHS] onto [Gaps], or onto [Overload], and pull its handle far to the right.'],
+		['Film the broken TV instead of the train.', 'Drag [CAMCORDER] onto [ADD], behind [CRT]. Now the camera shakes in front of the screen, not in front of the train.'],
+		['Do it to a clip of yours.', 'Right-click the row, [SAVE AS PRESET...]. It is in [LOOKS] then, under [MINE]. [KNOCKED TAPE] and [OLD MONITOR] there are made in the same way.'] ] },
 	{ id: 'itself', name: 'It plays itself', min: 9, lesson: 'IT PLAYS ITSELF', when: 'There is no music, or it shouldn\'t lead: what happens in the clip does.', learn: 'TRACKING and DETAILS, windows onto the film, a chip that watches', start: 'it-plays-itself-start', done: 'it-plays-itself', steps: [
 		['Watch the plates', 'Metal plates fly into place, drawn in letters. Press {Space}.'],
 		['Hold on to them', 'Click [TRACKING] in [MODULES]. Frames with numbers hold on to parts of the picture, with lines between them.'],
@@ -148,16 +167,17 @@ const EXERCISES = [
 		['Cut the picture along its own details.', '[FIELDS] on [MASTER]: the picture falls into fields that move with what they hold. Try [MADE OF] > [TIME].'] ] },
 	{ id: 'look', name: 'Your own look', min: 8, lesson: 'YOUR OWN LOOK', when: 'You want a style that is yours, and use it again and again.', learn: 'effects in a row, their order, saving and reusing', start: 'your-own-look-start', done: 'your-own-look', steps: [
 		['Mirror it', 'Click [ARRAY] in [MODULES], then [PRESETS] > [MIRROR]. The clip meets itself in the middle.'],
-		['Put it on a screen', 'Click [CRT]: an old curved tube.'],
+		['Put it on a screen', 'Click [CRT]: an old TV. Its picture is made of thin colored lines.'],
 		['Film the screen', 'Click [SCREEN CAMERA], then [PRESETS] > [DESK].'],
-		['Put that on tape', 'Click [VHS / SIGNAL].'],
-		['The order counts', 'Drag [VHS / SIGNAL] to the left of [CRT]. Before, a film of the screen was on tape. Now the tape plays on the screen.'],
+		['Film it by hand', 'Click [CAMCORDER]: it films the whole thing once more. It shakes, and now and then the focus is lost.'],
+		['Put that on tape', 'Click [VHS / SIGNAL], then [PRESETS] > [KNOCK]. On every bar, somebody hits the recorder.'],
+		['The order counts', 'Press {Space} to see the knocks. Then drag [VHS / SIGNAL] to the left of [CRT]. Before, a film of the screen was on tape. Now the tape plays on the screen.'],
 		['Keep it', 'Right-click the clip\'s row, [SAVE AS PRESET...], type a name, press {Enter}.'],
 		['Another clip', '[+ ADD CHANNEL], [VISUAL], and drop a clip on the canvas. Or press [USE PLUME_COLOR] in the lesson\'s box.'],
 		['Use your look again', 'In the browser on the left, [LOOKS], under [MINE]. Click it, and this clip has it too.'] ],
 		see: 'A steel beam mirrored into a strange building, on an old screen filmed from the side. And your look in the list, for every clip to come.',
 		more: [
-		['Make three looks out of the same four cards.', 'Change their order, switch one off with [ON], try their [PRESETS]. Save each one.'],
+		['Make three looks out of the same five cards.', 'Change their order, switch one off with [ON], try their [PRESETS]. Save each one.'],
 		['Put them on everything at once.', 'Click [MASTER], below the channels. What you add there works on the whole picture.'],
 		['Let a camera find the details.', '[FOLLOW] on [MASTER] goes close to one detail after another. [PRESETS] > [SLOW CAMERA].'] ] },
 	{ id: 'live', name: 'Play it live', min: 10, lesson: 'PLAY IT LIVE', when: 'There is an audience, or you want to play the picture like an instrument.', learn: 'MACROS, variations, REC, a second screen', start: 'play-it-live-start', done: 'play-it-live', steps: [
@@ -168,9 +188,9 @@ const EXERCISES = [
 		['Store what you like', '[NEW], under [VARIATIONS], keeps all knobs as they are.'],
 		['Somewhere else', 'Now turn [KNOB 1] to another place, until the picture looks clearly different.'],
 		['Jump between the two', 'Press [NEW] again. You have two now. Click [VARIATION 1], then [VARIATION 2]: the picture jumps between them.'],
-		['Hold the picture', '[FREEZE] holds it while you change something. Press it again to go on.'],
+		['Hold the picture', '[FREEZE], in the top bar, holds it while you change something. Press it again to go on. In a small window [FREEZE], [REC] and [POPOUT] are in the [OUTPUT] menu.'],
 		['Film yourself playing', '[REC] films what you play, with the sound. Press it again to stop.'],
-		['On a second screen', '[POPOUT] opens the picture in its own window (in a small window it\'s in the [OUTPUT] menu). Move it to the projector or the second monitor and press {F} in it for fullscreen.'] ],
+		['On a second screen', '[POPOUT] opens the picture in its own window. Move it to the projector or the second monitor and press {F} in it for fullscreen.'] ],
 		see: 'A glowing ball of shapes you can play with one hand, and a clean fullscreen output for the audience.',
 		more: [
 		['Let it hear a microphone, an instrument or what this computer plays.', '[MASTER], [SOUND], [LIVE INPUT]. [DEVICE] and [CHANNEL] say what it listens to.'],
@@ -213,6 +233,8 @@ const LOOKS = [
 	['PILE', 'pile', 'The bright parts drop, pile up and climb back', 0],
 	['SURVEY', 'survey', 'The outline is drawn and measured, once a bar', 0],
 	['PATCHWORK', 'patchwork', 'Fields of other materials that hold on to the clip', 0],
+	['KNOCKED TAPE', 'knocked-tape', 'A home video, and on every bar somebody hits the recorder', 0],
+	['OLD MONITOR', 'old-monitor', 'Green text on a stained tube that resets itself', 0],
 ];
 
 const NEW = [
@@ -225,9 +247,10 @@ const NEW = [
 		'Your own pictures as cells, and layouts that join, follow edges or form a honeycomb.',
 		'BUILD, CUT, JUMP, WAVE and LENS: clips become places, change in blocks, leave their grid.',
 		'FIELDS, DETAILS and FOLLOW hold on to what the clip shows and move with it.',
+		'Old video that behaves like the real thing: tape that slips when it\'s hit, creases that come back, a CAMCORDER with a shaky hand.',
 		'DEPTH, DATAMOSH, CORRUPTION, TRACKING, LINES and more new effects.',
 		'MIDI: pads, knobs, notes, clock, and MACROS.',
-		'Fourteen lessons inside the app, and FILE > REPORT A PROBLEM.',
+		'Fifteen lessons inside the app, and FILE > REPORT A PROBLEM.',
 		'Projects from alpha three.0.1 and earlier don\'t open as they were.' ] ],
 ];
 
@@ -271,9 +294,10 @@ const EFFECTS = [
 	['Space and time', 'TRAILS', 'trails', 'Fading ghosts behind everything that moves.', 'itself'],
 	['Space and time', 'WAVE', 'wave', 'Waves that take their shape from the picture and run through it.', 'pictures'],
 	['Light', 'BLOOM', 'bloom', 'Bright parts glow and spill their light.', 'music'],
-	['Screen', 'CRT', 'crt', 'An old tube: curved glass, lines, phosphor dots.', 'look'],
+	['Screen', 'CRT', 'crt', 'An old tube: curved glass, lines, phosphor dots, and a reset coil that shakes it in rainbow colors.', 'look'],
+	['Screen', 'CAMCORDER', 'camcorder', 'An old video camera: lamps leave streaks, the exposure lags, the hand shakes.', 'tape'],
 	['Screen', 'SCREEN CAMERA', 'screen-camera', 'The picture filmed off a real screen, close and tilted.', 'look'],
-	['Screen', 'VHS / SIGNAL', 'vhs-signal', 'Tape: bleeding color, wobble, snow.', 'look'],
+	['Screen', 'VHS / SIGNAL', 'vhs-signal', 'Tape: bleeding color and snow, knocks, creases, gaps, a copy of a copy.', 'tape'],
 	['Control', 'MACROS', 'macros', 'One knob that turns many sliders, and variations to jump between.', 'live'],
 ];
 
